@@ -1,0 +1,35 @@
+# CLAUDE Working Notes
+
+## Project Goal
+A turfgrass version of Crop Dashboard (sister repo `field-book`): growth potential, soil water balance and irrigation, and dated job and disease windows for turf managers. Grounded in peer-reviewed research and university extension guides, plus books the owner supplies (core: Kirkham, *Principles of Soil and Plant Water Relations*, 3rd ed., 2023). The owner does not code; Claude owns the design and build.
+
+## Current Workspace
+- Whole app: `index.html` (one file: HTML, CSS and JavaScript, no build step, no libraries). CSS is shared in spirit with field-book.
+- Install/offline: `manifest.webmanifest`, `sw.js`, `icon-180.png`, `icon-192.png`, `icon-512.png`.
+- Windows launcher for a local copy: `run_turf_dashboard.bat`.
+
+## Current State
+- To be hosted on **GitHub Pages** from `main` (root). Free Pages needs the repo to be public; the owner makes it public and turns Pages on.
+- No server, no accounts. Sites and irrigation logs live in `localStorage` (`turf-v1`); weather cached per site (`turf-wx-<id>`), refreshed once a day.
+- Three sample sites (bentgrass green in Madison, bluegrass lawn in Lincoln, bermudagrass fairway in Stillwater) use synthetic weather and are labelled as samples.
+
+## Architecture
+1. **Data:** Open-Meteo forecast (`past_days` up to 92, 16-day forecast, hourly `relative_humidity_2m`) + archive (this year from Jan 1 with hourly humidity, and a 10-year daily normal). Daily RH mean and hours ≥ 90% are computed from hourly values.
+2. **Model (`run()`):** calendar-year rows (recorded, forecast, then normal) → GP, 7-day means, GDD accumulators → job windows (`JOBS`, helpers `X.up/dn/g/span/pgr`) and disease risk (`RISK`) → FAO-56 water balance → monthly N plan.
+3. **Display:** hero (GP, mowing, freeze dates, jobs and red risk warnings), GP curve, gantt (one shared red pest/disease row with numbered bars, dark ticks on high-risk days, and red blurbs), risk table, water chart, irrigation log, N table.
+
+## Method Notes
+See `SOURCES.md` (methods, estimates list, references). Keep the "Estimates to check" list in sync when adding numbers that are not from a published model.
+
+## Versioning
+- `vMAJOR.MIDDLE.MINOR`. Version lives in `README.md` title and the footer in `index.html` ("Turf Dashboard vX.Y.Z"). Bump the `turfdash-vN` cache name in `sw.js` when `index.html` changes.
+- Current: **v0.1.0** on branch `v0.1` (first build, not yet on `main`).
+
+## Git / Push Workflow
+- The owner pushes with GitHub Desktop. `main` is the deploy branch; work on version branches (`v0.1`, ...) and confirm with the owner before merging to `main`.
+- Keep the owner's name out of public files.
+
+## Runtime Notes
+- Plain words, imperial units, every number explained. API values inserted as text (escaped).
+- Product labels always win over app herbicide/fungicide/PGR windows; the app says so.
+- Cloud sandbox cannot reach Open-Meteo; test with Playwright route mocks and the sample sites.
