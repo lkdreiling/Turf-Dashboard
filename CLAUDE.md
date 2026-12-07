@@ -9,7 +9,7 @@ A turfgrass version of Crop Dashboard (sister repo `field-book`): growth potenti
 - Windows launcher for a local copy: `run_turf_dashboard.bat`.
 
 ## Current State
-- To be hosted on **GitHub Pages** from `main` (root). Free Pages needs the repo to be public; the owner makes it public and turns Pages on.
+- Hosted on **GitHub Pages** from `main` (root) at https://lkdreiling.github.io/Turf-Dashboard/ (repo renamed from `turf-dashboard` to `Turf-Dashboard`, Dec 2026).
 - No server, no accounts. Sites and irrigation logs live in `localStorage` (`turf-v1`); weather cached per site (`turf-wx-<id>`), refreshed once a day.
 - Three sample sites (bentgrass green in Madison, bluegrass lawn in Lincoln, bermudagrass fairway in Stillwater) use synthetic weather and are labelled as samples.
 
@@ -23,7 +23,7 @@ See `SOURCES.md` (methods, estimates list, references). Keep the "Estimates to c
 
 ## Versioning
 - `vMAJOR.MIDDLE.MINOR`. Version lives in `README.md` title and the footer in `index.html` ("Turf Dashboard vX.Y.Z"). Bump the `turfdash-vN` cache name in `sw.js` when `index.html` changes.
-- Current: **v0.1.0** on branch `v0.1` (first build, not yet on `main`).
+- Current: **v0.1.0** live on `main`.
 
 ## Git / Push Workflow
 - The owner pushes with GitHub Desktop. `main` is the deploy branch; work on version branches (`v0.1`, ...) and confirm with the owner before merging to `main`.
