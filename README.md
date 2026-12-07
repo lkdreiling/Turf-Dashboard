@@ -6,7 +6,7 @@ Grasses: creeping bentgrass, Kentucky bluegrass, perennial ryegrass, tall fescue
 
 ## 🚀 Quick Start (Web App)
 
-Open **https://lkdreiling.github.io/turf-dashboard/** in any browser.
+Open **https://lkdreiling.github.io/Turf-Dashboard/** in any browser.
 
 1. **Add a site:** tap **New site**, then pick the grass, how it is used (lawn, sports field, fairway or putting green), soil, and a ZIP code or address. Add your sprinkler rate to get run minutes.
 2. **Read the page:** growth potential and mowing, the soil-water tank, jobs due in the next 10 days, the growth curve for the year, job windows, a two-week weather and disease-risk table, the water balance and a monthly nitrogen plan.
