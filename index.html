@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#2f6b2a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Turf Dashboard">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>Turf Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday work tool for a turf manager: plain words, sure numbers, nothing to decode
+   IDEA a superintendent's notebook: one page per site, how fast the grass grows, the water left, and the jobs coming up
+   PICTURE the growth-potential curve through the year (this year vs normal), job windows under it, and a soil-water tank
+   COLOUR white ground, turf green bar, soil brown, water blue, gold for growth regulators, red for pests and disease
+   TYPE Barlow Semi Condensed 700 + Barlow
+   LAYOUT laptop: growth figures left, tank right, curve and windows full width below; phone: stacked */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#14120f);--ink:light-dark(#1c1b17,#efeadf);--mut:light-dark(#5b574c,#b4ac9c);--line:light-dark(#e2ddd1,#36322b);--card:light-dark(#f5f2ea,#1d1a16);--bar:light-dark(#2f6b2a,#1f3f1c);--grn:light-dark(#2f6b2a,#82c474);--soil:light-dark(#7a5230,#cf9f70);--soilf:light-dark(#efe4d6,#2b2219);--h2o:light-dark(#1c6fd1,#6aaaf5);--h2of:light-dark(#d7e7fb,#17304f);--gold:light-dark(#b07d0c,#e6b847);--red:light-dark(#b3261e,#ff8a80);--mutbar:light-dark(#8a8578,#8f887a)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.brand,.big{font-family:"Barlow Semi Condensed",Barlow,system-ui,sans-serif;font-weight:700;letter-spacing:-.01em;line-height:1.05}
+h2{font-size:clamp(26px,3vw,34px);margin:0 0 6px;text-wrap:balance}
+h3{font-size:20px;margin:0 0 6px}
+p{margin:0 0 10px}
+a{color:var(--h2o)}
+.band{padding-block:clamp(24px,3.5vw,48px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.alt{background:var(--card)}
+.bar{background:var(--bar);color:#fff;padding:10px max(5vw,16px)}
+.bar .wrap{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
+.brand{font-size:24px;margin-right:auto}
+.bar select{background:#fff;color:#1c1b17;border:0;max-width:16em}
+.bar button{background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.7)}
+.bar button:hover{background:rgba(255,255,255,.12)}
+button,select,input{font:inherit;font-size:16px;min-height:44px;border-radius:8px}
+button{cursor:pointer;padding:0 16px;border:1.5px solid var(--ink);background:var(--ink);color:var(--bg);font-weight:600}
+button.sec{background:transparent;color:var(--ink)}
+button.lnk{border:0;background:none;color:var(--h2o);padding:0 6px;text-decoration:underline}
+button.danger{background:transparent;color:var(--red);border-color:var(--red)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--h2o);outline-offset:2px}
+select,input{border:1.5px solid var(--line);background:var(--bg);color:var(--ink);padding:0 10px}
+input[type=checkbox]{min-height:0;width:22px;height:22px;accent-color:var(--grn)}
+input[type=range]{width:100%;accent-color:var(--grn);border:0;padding:0}
+label{font-weight:600}
+.msg{padding:12px max(5vw,16px);background:var(--h2of);border-bottom:1px solid var(--line)}
+.msg.warn{background:light-dark(#fff1d6,#3a2c0f)}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(220px,300px);gap:28px;align-items:start}
+.who{color:var(--mut);font-weight:600;margin-bottom:4px}
+.big{font-size:clamp(64px,10vw,112px);margin:0;color:var(--grn)}
+.stname{font-size:20px;font-weight:600;margin:6px 0 16px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(13em,1fr));gap:8px 20px;margin-bottom:18px}
+.figs div{border-top:1.5px solid var(--line);padding-top:6px}
+.figs b{display:block;font-family:"Barlow Semi Condensed",sans-serif;font-size:22px;line-height:1.15}
+.figs span{color:var(--mut);font-size:14px}
+.now{border:1.5px solid var(--grn);border-radius:12px;padding:14px 16px}
+.now h3{color:var(--grn)}
+.now ul{margin:0;padding:0;list-style:none}
+.now li{padding:6px 0;border-top:1px solid var(--line)}
+.now li:first-child{border-top:0}
+.now small{display:block;color:var(--mut);font-size:14px}
+.warnline{color:var(--red);font-weight:600}
+.tankbox{display:grid;grid-template-columns:110px minmax(0,1fr);gap:14px;align-items:end}
+.tank{position:relative;height:250px;border:3px solid var(--soil);border-top:0;border-radius:0 0 14px 14px;background:var(--soilf);overflow:hidden}
+.tank .fill{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(var(--h2o),color-mix(in oklab,var(--h2o) 70%,#000));transition:height .6s}
+.tank .raw{position:absolute;left:-3px;right:-3px;border-top:2.5px dashed var(--red)}
+.tankt .big{font-size:clamp(48px,6vw,64px);color:var(--h2o)}
+.tankt p{font-size:15px}
+.asofbar{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(6px);border-bottom:1.5px solid var(--line);padding:6px max(5vw,16px)}
+.asof{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto auto auto;gap:4px 8px;align-items:center}
+.stp{width:44px;padding:0;font-size:26px;line-height:1;background:transparent;color:var(--grn);border:1.5px solid var(--line)}
+#asof{-webkit-appearance:none;appearance:none;height:44px;background:transparent;touch-action:pan-y;cursor:pointer;--p:0%}
+#asof::-webkit-slider-runnable-track{height:10px;border-radius:5px;background:linear-gradient(var(--grn),var(--grn)) 0 0/var(--p) 100% no-repeat,var(--line)}
+#asof::-moz-range-track{height:10px;border-radius:5px;background:var(--line)}
+#asof::-moz-range-progress{height:10px;border-radius:5px;background:var(--grn)}
+#asof::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;margin-top:-10px;border-radius:50%;background:var(--grn);border:3px solid var(--bg);box-shadow:0 1px 4px rgba(0,0,0,.45)}
+#asof::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:var(--grn);border:3px solid var(--bg);box-shadow:0 1px 4px rgba(0,0,0,.45)}
+.asof small{display:block;font-weight:400;color:var(--mut);font-size:13px;text-align:right}
+.asof span{white-space:nowrap;font-weight:600;text-align:right}
+.sub{color:var(--mut);max-width:70ch}
+.rib{position:relative;margin:18px 0 4px;display:flex;height:64px;border-radius:10px;overflow:hidden;border:1.5px solid var(--line)}
+.seg{position:relative;height:100%;overflow:hidden;padding:8px 6px 0;font-size:14px;line-height:1.15;white-space:nowrap;border-right:1px solid var(--bg)}
+.seg b{display:block;font-family:"Barlow Semi Condensed",sans-serif;font-size:17px}
+.seg::after{content:"";position:absolute;left:0;right:0;bottom:0;height:8px;background:var(--c)}
+.fut{position:absolute;top:0;bottom:0;right:0;background:repeating-linear-gradient(135deg,transparent 0 7px,color-mix(in srgb,var(--bg) 55%,transparent) 7px 13px);pointer-events:none}
+.months{position:relative;height:22px;font-size:13px;color:var(--mut)}
+.months i{position:absolute;top:0;font-style:normal;border-left:1px solid var(--line);padding-left:4px;white-space:nowrap}
+.gantt{position:relative;margin-top:14px;padding-top:24px}
+.grow{display:grid;grid-template-columns:minmax(10em,15em) minmax(0,1fr) 9.5em;gap:12px;align-items:center;padding:7px 0;border-top:1px solid var(--line)}
+.gname{font-weight:600;line-height:1.25}
+.gname small{display:block;font-weight:400;color:var(--mut);font-size:13px}
+.track{position:relative;height:22px;background:var(--card);border-radius:6px}
+.alt .track{background:var(--bg)}
+.gb{position:absolute;top:3px;bottom:3px;border-radius:5px;background:var(--c);min-width:6px}
+.gb.n{background:repeating-linear-gradient(135deg,var(--c) 0 6px,color-mix(in srgb,var(--c) 45%,transparent) 6px 12px)}
+.gdate{font-size:14px;white-space:nowrap;text-align:right}
+.gdate em{display:block;font-style:normal;color:var(--mut);font-size:13px}
+.st-done .gname,.st-done .gdate{color:var(--mut)}
+.pests .gb{bottom:auto;height:14px;display:flex;align-items:center;overflow:hidden}
+.pests .gb b{font-size:11px;line-height:1;color:var(--bg);padding-left:4px}
+.pests .gb.dn{opacity:.45}
+.blurbs{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fill,minmax(15em,1fr));gap:6px}
+.blurb{border-left:4px solid var(--red);background:color-mix(in oklab,var(--red) 8%,var(--bg));border-radius:6px;padding:6px 9px;font-size:13px;line-height:1.3}
+.blurb b{display:block;font-size:14px}
+.blurb .when{display:block;color:var(--mut);margin-bottom:2px}
+.blurb.st-done{opacity:.6}
+.blurb.st-now{background:color-mix(in oklab,var(--red) 16%,var(--bg))}
+.st-now .gname::before{content:"Now ";color:#fff;background:var(--grn);border-radius:4px;padding:0 5px;margin-right:6px;font-size:13px}
+.todayline{position:absolute;top:24px;bottom:0;width:0;border-left:2px solid var(--ink);pointer-events:none;z-index:2}
+.todayline span{position:absolute;top:-22px;left:-1px;transform:translateX(-50%);font-size:13px;font-weight:700;background:var(--bg);padding:0 4px;white-space:nowrap}
+.key{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--mut);margin-top:10px}
+.key i{display:inline-block;width:14px;height:10px;border-radius:3px;background:var(--c);margin-right:6px;vertical-align:middle}
+.wgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(240px,320px);gap:28px;align-items:start}
+.fig{position:relative;min-height:340px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:13px Barlow,sans-serif;fill:var(--mut);paint-order:stroke;stroke:var(--card);stroke-width:4px}
+.rec{border-radius:12px;padding:14px 16px;background:var(--bg);border:1.5px solid var(--h2o);margin-bottom:14px}
+.rec.bad{border-color:var(--red)}
+.dl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;font-size:15px}
+.dl dt{color:var(--mut)}
+.dl dd{margin:0;text-align:right;font-weight:600;white-space:nowrap}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{font-weight:600;color:var(--mut);font-size:14px}
+td{font-variant-numeric:tabular-nums}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+.row>div{display:grid;gap:4px}
+.form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 22px;max-width:860px}
+.form>div{display:grid;gap:4px;align-content:start}
+.form .full{grid-column:1/-1}
+.help{font-size:14px;color:var(--mut);font-weight:400}
+.chk{display:flex;gap:10px;align-items:center;min-height:44px}
+.list{list-style:none;padding:0;margin:12px 0 0}
+.list li{display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px solid var(--line);padding:4px 0}
+details{border-top:1.5px solid var(--line);padding:10px 0}
+summary{cursor:pointer;font-weight:600;font-size:18px;min-height:32px}
+.refs{padding-left:20px;font-size:15px}
+.refs li{margin-bottom:6px}
+.cols{columns:2 340px;column-gap:36px}
+.cols p{break-inside:avoid}
+.ft{color:var(--mut);font-size:14px}
+@media(max-width:900px){.hero,.wgrid{grid-template-columns:minmax(0,1fr)}.tankbox{grid-template-columns:90px minmax(0,1fr)}.tank{height:180px}}
+@media(max-width:600px){.grow{grid-template-columns:minmax(0,1fr) auto;gap:4px 10px}.grow .track,.grow .ribw{grid-column:1/-1;grid-row:2}.blurbs{grid-row:3}.two,.form{grid-template-columns:minmax(0,1fr)}.asof{grid-template-columns:auto minmax(0,1fr) auto}.asof label{grid-column:1;grid-row:1}.asof span{grid-column:2;grid-row:1;text-align:right}.asof .lnk{grid-column:3;grid-row:1}.asof #bPrev{grid-column:1;grid-row:2}.asof input{grid-column:2;grid-row:2}.asof #bNext{grid-column:3;grid-row:2}.seg{font-size:13px}.seg b{font-size:15px}table{font-size:13px}th,td{padding:6px 4px}.brand{width:100%}}
+@media(prefers-reduced-motion:reduce){.tank .fill{transition:none}}
+
+.gfig{position:relative;height:260px;margin-top:10px}
+.gfig>svg{position:absolute;inset:0;width:100%;height:100%}
+.gpstrip{position:relative;height:22px;border-radius:6px;border:1px solid var(--line)}
+.hi{color:var(--red);font-weight:700}
+tr.today td{font-weight:700;background:color-mix(in oklab,var(--grn) 8%,var(--bg))}
+.ntab td,.ntab th{padding:6px 5px}
+.tick{position:absolute;top:0;width:3px;height:100%;background:color-mix(in oklab,var(--red) 55%,#000);border-radius:1px}
+.est{color:var(--mut);font-style:italic}
+</style>
+</head>
+<body>
+<header class="bar"><div class="wrap">
+  <div class="brand">Turf Dashboard</div>
+  <select id="fsel" aria-label="Choose a site"></select>
+  <select id="ysel" aria-label="Choose a year"></select>
+  <button id="bEdit" type="button">Edit site</button>
+  <button id="bNew" type="button">New site</button>
+</div></header>
+<div id="msg" class="msg" hidden></div>
+
+<section class="band alt" id="setup" hidden><div class="wrap">
+  <h2 id="setupH">New site</h2>
+  <p class="sub">Fill in what you know. Everything else is worked out from the weather at your site.</p>
+  <form id="ff" class="form" novalidate>
+    <div><label for="fName">Site name</label><input id="fName" required placeholder="e.g. Front lawn, No. 7 green"></div>
+    <div><label for="fGrass">Grass</label><select id="fGrass"></select></div>
+    <div><label for="fUse">Use</label><select id="fUse"></select></div>
+    <div><label for="fSoil">Soil or root zone <span class="help">(top foot)</span></label><select id="fSoil"></select><span class="help">Not sure? Look it up on <a href="https://websoilsurvey.nrcs.usda.gov/" target="_blank" rel="noopener">Web Soil Survey</a>.</span></div>
+    <div class="full"><label for="fLoc">Location <span class="help">ZIP code, address or town, or latitude, longitude</span></label><input id="fLoc" required placeholder="68508   or   1400 R St, Lincoln NE   or   40.82, -96.70"></div>
+    <div class="full chk"><input id="fIrr" type="checkbox"><label for="fIrr">This site is irrigated (show when and how much to water)</label></div>
+    <div><label for="fRate">Sprinkler rate, inches per hour <span class="help">(optional, gives run minutes)</span></label><input id="fRate" type="number" min="0.05" max="4" step="0.05" placeholder="e.g. 0.5"><span class="help">Spray heads are often 1 to 2 in/hr, rotors 0.4 to 0.8. A tuna-can test gives yours.</span></div>
+    <div class="full row"><button type="submit">Save site</button><button type="button" class="sec" id="bCancel">Cancel</button><button type="button" class="danger" id="bDel">Delete site</button><span id="fErr" class="warnline"></span></div>
+  </form>
+</div></section>
+
+<div class="asofbar"><div class="wrap asof"><label for="asof">Viewing</label><button type="button" class="stp" id="bPrev" aria-label="Back one week">&lsaquo;</button><input type="range" id="asof" min="0" max="1" step="1" value="0" aria-describedby="asofL"><button type="button" class="stp" id="bNext" aria-label="Forward one week">&rsaquo;</button><span id="asofL"></span><button type="button" class="lnk" id="bToday">Today</button></div></div>
+<main>
+<section class="band"><div class="wrap">
+  <div class="hero">
+    <div>
+      <p class="who" id="who"></p>
+      <p class="who" style="margin:8px 0 0">Growth potential, 7-day average</p>
+      <h1 class="big" id="gpBig">…</h1>
+      <p class="stname" id="stname"></p>
+      <div class="figs" id="figs"></div>
+      <div class="now" id="nowbox"></div>
+    </div>
+    <div class="tankbox" aria-label="Soil water in the root zone">
+      <div class="tank" id="tank"><div class="fill" id="tfill"></div><div class="raw" id="traw"></div></div>
+      <div class="tankt" id="tankt"></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band alt"><div class="wrap">
+  <h2>Growth through the year</h2>
+  <p class="sub" id="gSub"></p>
+  <div class="gfig" id="gfig"><svg id="gsvg" role="img" aria-label="Growth potential chart"></svg></div>
+  <div class="key"><span><i style="--c:var(--grn)"></i>This year (recorded and forecast)</span><span><i style="--c:var(--mutbar)"></i>Normal (10-year average)</span><span><i style="--c:color-mix(in oklab,var(--grn) 18%,var(--bg));outline:1px solid var(--line)"></i>50% and up: good growth</span></div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>Job windows</h2>
+  <p class="sub" id="ribSub"></p>
+  <div class="gantt" id="gantt"></div>
+  <div class="key"><span><i style="--c:var(--grn)"></i>Weeds</span><span><i style="--c:var(--soil)"></i>Fertilizer</span><span><i style="--c:var(--mutbar)"></i>Seeding and cultivation</span><span><i style="--c:var(--gold)"></i>Growth regulators</span><span><i style="--c:var(--red)"></i>Pests and disease (dark ticks = high-risk days)</span><span>Striped = projected with normal weather</span></div>
+</div></section>
+
+<section class="band alt"><div class="wrap">
+  <h2>Weather and disease risk</h2>
+  <p class="sub" id="rSub"></p>
+  <div class="scroll" id="rtab"></div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2 id="wH">Soil water balance</h2>
+  <p class="sub" id="wSub"></p>
+  <div class="wgrid">
+    <div><div class="fig" id="wfig"><svg id="wsvg" role="img" aria-label="Soil water chart"></svg></div>
+      <div class="key"><span><i style="--c:var(--h2o)"></i>Water the grass can use</span><span><i style="--c:var(--soilf);outline:1px solid var(--soil)"></i>Root-zone capacity</span><span><i style="--c:var(--red)"></i>Stress line</span><span><i style="--c:color-mix(in srgb,var(--h2o) 55%,transparent)"></i>Rain</span><span><i style="--c:var(--grn)"></i>Irrigation</span></div></div>
+    <div id="wside"></div>
+  </div>
+</div></section>
+
+<section class="band alt"><div class="wrap two">
+  <div>
+    <h2>Irrigation log</h2>
+    <p class="sub">Add what you applied. The water balance updates right away.</p>
+    <div class="row"><div><label for="iDate">Date</label><input id="iDate" type="date"></div><div><label for="iAmt">Inches</label><input id="iAmt" type="number" min="0" max="4" step="0.05" value="0.25" style="width:7em"></div><button type="button" id="bAddI">Add</button></div>
+    <ul class="list" id="iList"></ul>
+  </div>
+  <div>
+    <h2>Nitrogen by month</h2>
+    <p class="sub" id="nSub"></p>
+    <div class="scroll" id="ntab"></div>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>How the numbers are made</h2>
+  <div class="cols">
+    <p><b>Growth potential.</b> Growth potential (GP) is a number from 0 to 100% that says how close the day's average temperature is to the best temperature for growth: 68 °F for cool-season grasses and 88 °F for warm-season grasses, on a bell curve (Gelernter and Stowell, 2005; Woods, 2013). Above 50% the grass grows well; under 10% it is close to dormant, from cold or, for cool-season grass, from summer heat. The app shows a 7-day average so one hot or cold day does not swing it. <span id="cGP"></span></p>
+    <p><b>Growing degree days.</b> Weed and growth-regulator timing uses the same growing degree day (GDD) models as Michigan State's GDDTracker: the day's average temperature minus a base of 32 °F or 50 °F, added up from February 15. Insect timing adds up GDD base 50 °F from January 1.</p>
+    <p><b>Soil water.</b> The root zone is treated as a bucket (FAO-56; Kirkham, 2023, ch. 10). Bucket size is the water held between field capacity and wilting point for your soil times a typical rooting depth for the grass and how it is mown. Each day the grass uses reference evapotranspiration (ET) times a monthly turf coefficient (about 0.8 on average for cool-season grass and 0.6 for warm-season grass, Meyer et al., 1985). Rain counts after runoff; extra water drains away. Below the stress line (40% of the bucket used for cool-season grass, 50% for warm-season, FAO-56 Table 22) the grass starts to wilt and slow down.</p>
+    <p><b>Disease risk.</b> Dollar spot uses the Smith-Kerns model (Smith et al., 2018) from the 5-day average temperature and humidity; brown patch uses the Fidanza et al. (1996) warning index from the night low and humidity; Pythium blight uses the Nutter et al. (1983) rule. Leaf wetness is estimated as hours with humidity at 90% or more (Sentelhas et al., 2008). These need hourly humidity, so they only run on recorded and forecast days. The red bars show the usual season at your site from normal temperatures.</p>
+    <p><b>Dates.</b> Past days use recorded weather. The next 16 days use the forecast. After that, dates come from the 10-year average for your location, so treat them as a guide that firms up as the year goes. Freeze dates are the 10-year median.</p>
+    <p><b>Products.</b> Herbicide, fungicide, insecticide and growth-regulator timing on your product label always wins over the windows here. Check your state's turf guide for local rates and thresholds.</p>
+  </div>
+  <details><summary>Assumptions to know</summary>
+    <ul class="refs">
+      <li>Soil temperature is not measured here. Where a guide gives a soil temperature (for example 70 °F at 4 in for spring dead spot), the app uses the 7-day average air temperature in its place. This is an estimate: soil lags air by a few days and runs warmer under sun. A soil thermometer beats it.</li>
+      <li>Rooting depths are typical values for mown turf (4 in for a sand green up to 12 in for tall fescue, bermudagrass and buffalograss); the FAO-56 range for turf is 20 to 40 in, which only well-managed, deep-rooted stands reach.</li>
+      <li>The water balance starts full on January 1 of the year shown, after winter recharge. Snow is counted as rain on the day it falls, and frozen soil is not modelled.</li>
+      <li>Irrigation advice refills the root zone and assumes about 80% of the water applied reaches the roots (a typical sprinkler system). Enter your sprinkler rate to get run minutes.</li>
+      <li>Runoff uses TR-55 curve numbers for grass cover in good condition.</li>
+      <li>The USGA sand root zone holds an estimated 1.6 in of usable water per foot, from the USGA recommended capillary porosity of 15 to 25%. Lab tests of your mix are better.</li>
+      <li>Annual nitrogen targets are middle values of university ranges for each grass and use. Split by monthly growth potential (Woods, 2013), so more goes on when the grass is growing. Cool-season guides still put the largest share in late summer and fall; the job windows show that.</li>
+      <li>Gray leaf spot risk is simplified (average 77 °F or more with 12 or more wet hours) from the Uddin et al. (2003) temperature and wetness model.</li>
+      <li>Windows marked "estimate" in the job notes are Claude's reading of extension advice, not a published model.</li>
+    </ul>
+  </details>
+  <details open><summary>Sources</summary><ol class="refs" id="refs"></ol></details>
+  <p class="ft">Weather: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (CC BY 4.0). ZIP lookup: Zippopotam.us. Address lookup: OpenStreetMap Nominatim. Your sites are saved only in this browser. Turf Dashboard v0.1.0</p>
+</div></section>
+</main>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const DAY=864e5,MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const d2n=s=>{const[y,m,d]=s.split('-').map(Number);return Math.round(Date.UTC(y,m-1,d)/DAY)};
+const n2d=n=>new Date(n*DAY).toISOString().slice(0,10);
+const realToday=()=>{const t=new Date();return Math.round(Date.UTC(t.getFullYear(),t.getMonth(),t.getDate())/DAY)};
+const D=n=>new Date(n*DAY);
+const fmt=n=>MON[D(n).getUTCMonth()]+' '+D(n).getUTCDate();
+const fmtY=n=>fmt(n)+', '+D(n).getUTCFullYear();
+const mdk=n=>D(n).getUTCMonth()*32+D(n).getUTCDate();
+const doy=n=>n-Math.round(Date.UTC(D(n).getUTCFullYear(),0,1)/DAY)+1;
+const yOf=n=>D(n).getUTCFullYear();
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const c2f=c=>c==null?null:c*1.8+32;
+const f2c=f=>(f-32)/1.8;
+const IN=mm=>(mm/25.4).toFixed(mm<25.4?2:1);
+const num=x=>Math.round(x).toLocaleString('en-US');
+const pct=x=>Math.round(x*100)+'%';
+/* growth potential: Gelernter and Stowell (2005), in Celsius: optimum 20 C (cool) or 31 C (warm), spread 5.5 or 7 */
+const GPc=(tF,warm)=>{const t=f2c(tF),o=warm?31:20,v=warm?7:5.5;return Math.exp(-.5*((t-o)/v)**2)};
+
+const SRC={
+kirk:'Kirkham, M.B. (2023). Principles of Soil and Plant Water Relations, 3rd ed. Elsevier. Ch. 10 (field capacity, wilting point, available water) and ch. 28 (potential evapotranspiration).',
+fao56:'Allen, R.G., Pereira, L.S., Raes, D., Smith, M. (1998). Crop evapotranspiration. FAO Irrigation and Drainage Paper 56. Table 19 (soil water) and Table 22 (turf: depletion fraction 0.40 cool-season, 0.50 warm-season; roots 0.5 to 1.0 m).',
+kc:'Meyer, J.L., Gibeault, V.A., Youngner, V.B. (1985). Irrigation of turfgrass below replacement of evapotranspiration as a means of water conservation: determining crop coefficient of turfgrasses. Proc. 5th International Turfgrass Research Conference, Avignon, pp. 357-364. Monthly values as tabled by the UC ANR Center for Landscape and Urban Horticulture (annual average 0.80 cool-season, 0.60 warm-season).',
+gp:'Gelernter, W., Stowell, L. (2005). Growth potential model for cool- and warm-season turf, introduced in Golf Course Management (PACE Turf), 2005. GP = exp(-0.5((T - To)/var)^2), To 20 C and var 5.5 (cool), To 31 C and var 7 (warm).',
+woods:'Woods, M.S. (2013). Using temperature to predict turfgrass growth potential (GP) and to estimate turfgrass nitrogen use. Asian Turfgrass Center (nitrogen in proportion to growth potential).',
+sk:'Smith, D.L., Kerns, J.P., Walker, N.R., Payne, A.F., Horvath, B., Inguagiato, J.C., Kaminski, J.E., Tomaso-Peterson, M., Koch, P.L. (2018). Development and validation of a weather-based warning system to advise fungicide applications to control dollar spot on turfgrass. PLoS ONE 13(3):e0194216. Logit = -11.4041 + 0.0894 RH + 0.1932 T (5-day means, C); 20% spray threshold; used only when the 5-day mean is 10 to 35 C (University of Wisconsin Turfgrass Diagnostic Lab).',
+fid:'Fidanza, M.A., Dernoeden, P.H., Grybauskas, A.P. (1996). Development and field validation of a brown patch warning model for perennial ryegrass turf. Phytopathology 86:385-390. E = -21.5 + 0.15 RH + 1.4 Tmin - 0.033 Tmin^2 (C); warning at E of 6 or more.',
+nut:'Nutter, F.W., Cole, H. Jr., Schein, R.D. (1983). Research disease forecasting system for warm weather Pythium blight of turfgrass. Plant Disease 67:1126-1128 (high above 30 C, then 14 h or more above 90% humidity with a low above 20 C).',
+udd:'Uddin, W., Serlemitsos, K., Viji, G. (2003). A temperature and leaf wetness duration-based model for prediction of gray leaf spot of perennial ryegrass turf. Phytopathology 93:336-343.',
+sent:'Sentelhas, P.C., Dalla Marta, A., Orlandini, S., Santos, E.A., Gillespie, T.J., Gleason, M.L. (2008). Suitability of relative humidity as an estimator of leaf wetness duration. Agricultural and Forest Meteorology 148:392-400 (hours at 90% humidity or more).',
+msu:'Michigan State University GDDTracker (gddtracker.msu.edu): GDD counted from February 15. Crabgrass preemergence 250 to 500 GDD base 32 F; Poa annua seedhead suppression with Proxy plus Primo 200 to 500 GDD base 32 F, second application 21 days later; early-season DMI for dollar spot 140 to 175 GDD base 50 F.',
+pur:'Purdue University Turfgrass Science. Use growing degree days to better time your applications (broadleaf timer, GDD base 50 F: ester 110 to 200, amine 200 to 600).',
+purf:'Purdue University Turfgrass Science. Fertilizing established cool-season lawns (AY-22) and broadleaf weed control in lawns: most nitrogen and the best broadleaf control in late summer and fall; light late-spring nitrogen; late-fall nitrogen while leaves are still green.',
+purs:'Purdue University Turfgrass Science. Establishing cool-season lawns from seed: late summer is the best time; spring is second choice. Core cultivation in spring and fall when the grass recovers quickly.',
+ncl:'NC State Extension. Carolina Lawns (AG-69): fertilize warm-season grass after full green-up, stop about 6 weeks before the first fall frost; seed, sprig or sod warm-season grass in late spring and summer; aerate during active summer growth.',
+ncsu:'NC State Turf Pathology (2020). Time to treat for spring dead spot and large patch: start fungicide when fall soil temperature falls to 70 F (large patch: 5 days in a row), repeat 21 to 28 days later.',
+ksl:'Kansas State University Turfgrass. Spring diseases in zoysiagrass and bermudagrass (large patch active in spring as soils warm through the 50s and 60s F).',
+ncpoa:'NC State TurfFiles. Annual bluegrass control in warm-season turf (fall preemergence when soil temperature falls to about 70 F; not on areas to be overseeded).',
+kreu:'Kreuser, W.C., Soldat, D.J. (2011). A growing degree day model to schedule trinexapac-ethyl applications on Agrostis stolonifera golf putting greens. Crop Science 51:2228-2236 (reapply every 200 GDD, base 0 C).',
+brown:'Brown, A. (2019). Growing degree-days optimize trinexapac-ethyl reapplications for ultradwarf bermudagrass putting greens. M.S. thesis, Auburn University (200 GDD base 0 C interval).',
+uwjb:'University of Wisconsin Vegetable Entomology. Japanese beetle (adults emerge near 1,000 GDD base 50 F).',
+pot:'Potter, D.A. (1998). Destructive Turfgrass Insects: Biology, Diagnosis, and Control. Ann Arbor Press (white grubs, chinch bugs, armyworms; grub thresholds of about 6 to 10 per square foot).',
+tdl:'University of Wisconsin Turfgrass Diagnostic Lab. Snow mold: preventive fungicide in late fall before persistent snow cover.',
+sp:'Penn State Extension and Rutgers Cooperative Extension. Summer patch: preventive fungicide when soil at 2 in reaches about 65 F, repeated about 28 days later.',
+turg:'Turgeon, A.J. (2012). Turfgrass Management, 9th ed. Pearson (mowing heights by species and use; remove no more than one third of the leaf at a mowing).',
+tr55:'USDA Soil Conservation Service (1986). Urban Hydrology for Small Watersheds, TR-55 (curve numbers for open space in good condition; hydrologic soil group by texture, Appendix A).',
+sax:'Saxton, K.E., Rawls, W.J. (2006). Soil water characteristic estimates by texture and organic matter for hydrologic solutions. Soil Science Society of America Journal 70:1569-1578.',
+usga:'USGA Green Section (2018). USGA Recommendations for a Method of Putting Green Construction (capillary porosity 15 to 25%).',
+om:'Open-Meteo: ERA5 reanalysis (Hersbach et al., 2020, Quarterly Journal of the Royal Meteorological Society 146:1999-2049) for past weather, weather-model forecasts for 16 days, hourly humidity, and FAO-56 Penman-Monteith reference evapotranspiration.'
+};
+const SK=Object.keys(SRC);
+const cite=k=>k.split(',').map(x=>'['+(SK.indexOf(x)+1)+']').join('');
+
+/* soils: name, field capacity, wilting point (m3/m3), hydrologic group. FAO-56 Table 19 midpoints; clay loam from Saxton and Rawls 2006; USGA root zone is an estimate */
+const SOILS={usga:['USGA sand root zone (putting green)',.18,.05,'A'],sand:['Sand',.12,.045,'A'],lsand:['Loamy sand',.15,.065,'A'],sloam:['Sandy loam',.23,.11,'A'],loam:['Loam',.25,.12,'B'],siloam:['Silt loam',.29,.15,'B'],silt:['Silt',.32,.17,'B'],cloam:['Clay loam',.36,.22,'D'],sicl:['Silty clay loam',.335,.205,'D'],sic:['Silty clay',.36,.23,'D'],clay:['Clay',.36,.22,'D']};
+const CNT={A:39,B:61,C:74,D:80}; /* TR-55 open space, good condition */
+const KC_COOL=[.61,.64,.75,1.04,.95,.88,.94,.86,.74,.75,.69,.60],KC_WARM=[.61,.54,.76,.72,.79,.68,.71,.71,.62,.54,.58,.55];
+
+const USES={lawn:'Home lawn or landscape',sports:'Sports field',fairway:'Golf fairway or tee',green:'Golf putting green'};
+/* mow: height range (in); root: effective depth (in); N: annual lb N per 1,000 sq ft (middle of extension ranges) */
+const GR={
+bent:{name:'Creeping bentgrass',warm:0,uses:['green','fairway','lawn'],mow:{green:[.1,.156],fairway:[.35,.5],lawn:[.5,1]},root:{green:4,fairway:5,lawn:6},N:{green:3,fairway:2.5,lawn:2.5},nr:'2 to 4',risk:['ds','bp','py']},
+kbg:{name:'Kentucky bluegrass',warm:0,uses:['lawn','sports','fairway'],mow:{lawn:[2.5,3.5],sports:[1.5,2.5],fairway:[.75,1.25]},root:{lawn:8,sports:7,fairway:6},N:{lawn:3,sports:4,fairway:3},nr:'2 to 5',risk:['ds','bp']},
+prg:{name:'Perennial ryegrass',warm:0,uses:['lawn','sports','fairway'],mow:{lawn:[2,3],sports:[1,2],fairway:[.5,.75]},root:{lawn:8,sports:7,fairway:6},N:{lawn:3,sports:4,fairway:3},nr:'2 to 5',risk:['ds','bp','py','gls']},
+tf:{name:'Tall fescue',warm:0,uses:['lawn','sports'],mow:{lawn:[3,4],sports:[2,3]},root:{lawn:12,sports:10},N:{lawn:2.5,sports:3},nr:'2 to 4',risk:['bp','py','gls']},
+berm:{name:'Bermudagrass',warm:1,uses:['lawn','sports','fairway','green'],mow:{lawn:[1,2],sports:[.75,1.5],fairway:[.4,.6],green:[.1,.125]},root:{lawn:12,sports:10,fairway:10,green:6},N:{lawn:4,sports:5,fairway:4,green:6},nr:'3 to 6',risk:['ds']},
+zoy:{name:'Zoysiagrass',warm:1,uses:['lawn','fairway','sports'],mow:{lawn:[1,2],fairway:[.4,.6],sports:[.75,1.5]},root:{lawn:10,fairway:8,sports:8},N:{lawn:2,fairway:2.5,sports:2.5},nr:'1 to 3',risk:['ds']},
+buff:{name:'Buffalograss',warm:1,uses:['lawn'],mow:{lawn:[2,4]},root:{lawn:12},N:{lawn:1},nr:'0.5 to 2',risk:[]}};
+const has=(f,...k)=>k.includes(f.grass);
+const golf=f=>f.use==='green'||f.use==='fairway';
+
+/* weather-driven disease risk (recorded and forecast days only) */
+const RISK={
+ds:{name:'Dollar spot',col:'Dollar spot',hi:r=>r.ds>=20,val:r=>r.ds==null?'':Math.round(r.ds)+'%',season:r=>r.t7>=50&&r.t7<=95,src:'sk',
+ why:'Smith-Kerns chance of a dollar spot outbreak from the 5-day average temperature and humidity. Spray at 20% or more once your last fungicide has run out.'},
+bp:{name:'Brown patch',col:'Brown patch',hi:r=>r.bp>=6,val:r=>r.bp==null?'':Math.max(0,r.bp).toFixed(1),season:r=>r.tn7>=61,src:'fid',
+ why:'Warning index of 6 or more on warm, humid nights (low near 60 to 70 °F with high humidity). Avoid evening watering and heavy summer nitrogen.'},
+py:{name:'Pythium blight',col:'Pythium',hi:r=>r.py,val:r=>r.wh==null?'':r.py?'High':'Low',season:r=>r.tn7>=66&&r.tx7>=84,src:'nut,sent',
+ why:'High after a day above 86 °F followed by 14 or more hours of humidity above 90% with a low above 68 °F. Greasy, collapsing patches can spread overnight.'},
+gls:{name:'Gray leaf spot',col:'Gray leaf spot',hi:r=>r.gls,val:r=>r.wh==null?'':r.gls?'High':'Low',season:r=>r.t7>=75,src:'udd,sent',
+ why:'Hot weather (average 77 °F or more) with 12 or more hours of leaf wetness, usually late summer. Simplified from the Uddin model; new ryegrass seedings are most at risk.'}};
+
+/* job windows. segs returns [[from,to],...] as day numbers; X holds the year's weather helpers */
+const JOBS=[
+{name:'Crabgrass preemergence',kind:'weed',src:'msu',on:f=>f.use!=='green',segs:X=>[[X.g('g32f',250),X.g('g32f',500)]],
+ why:'Apply between 250 and 500 GDD (base 32 °F from Feb 15), when soil at 0 to 2 in nears 50 to 55 °F. Water it in. A second, split application 6 to 8 weeks later stretches control.'},
+{name:'Early dollar spot fungicide (DMI)',kind:'pest',src:'msu',on:f=>golf(f)&&has(f,'bent','kbg','prg'),segs:X=>[[X.g('g50f',140),X.g('g50f',175)]],
+ why:'A DMI fungicide between 140 and 175 GDD (base 50 °F from Feb 15) can delay and reduce summer dollar spot.'},
+{name:'Poa annua seedhead suppression',kind:'pgr',src:'msu',on:f=>golf(f)&&has(f,'bent'),segs:X=>{const a=X.g('g32f',200),b=X.g('g32f',250);return[[a,b],[a&&a+21,b&&b+21]]},
+ why:'Proxy plus Primo near 200 to 250 GDD (base 32 °F from Feb 15; whole window 200 to 500), then again 21 days later.'},
+{name:'Growth regulator (trinexapac-ethyl) schedule',kind:'pgr',src:'kreu,brown',on:f=>golf(f)&&has(f,'bent','berm'),segs:X=>X.pgr(),
+ why:'Reapply Primo (trinexapac-ethyl) every 200 GDD in °C (about 360 GDD base 32 °F) so suppression never wears off into rebound growth. Each mark is a reapplication date.'},
+{name:'Spring broadleaf weed control',kind:'weed',src:'pur',on:f=>f.use!=='green',segs:X=>[[X.g('g50f',200),X.g('g50f',600)]],
+ why:'Purdue broadleaf timer: amine products 200 to 600 GDD (base 50 °F); ester products earlier, 110 to 200. Spray weeds that are actively growing.'},
+{name:'Fall broadleaf weed control',kind:'weed',src:'purf',on:f=>f.use!=='green'&&!GR[f.grass].warm,segs:X=>[[X.dn(65),X.fr28?X.fr28-14:X.dn(45)]],
+ why:'The best broadleaf control in cool-season turf: weeds move herbicide to their roots as they store food for winter. Spray while weeds are still green.'},
+{name:'Fertilizer (cool-season)',kind:'n',src:'purf,woods',on:f=>!GR[f.grass].warm,segs:X=>[[X.up(56),X.up(56)&&X.up(56)+30],[X.dn(70)||X.fall0,X.dn(55)],[X.dn(50),X.dn(40)]],
+ why:'Most nitrogen goes on from late summer through fall, when the grass builds roots and stores food. A light rate in late spring. A last feeding in late fall once top growth slows but leaves are still green. Heavy spring nitrogen feeds summer disease.'},
+{name:'Fertilizer (warm-season)',kind:'n',src:'ncl,woods',on:f=>!!GR[f.grass].warm,segs:X=>[[X.up(65)&&X.up(65)+7,X.fr32?X.fr32-42:X.Y1-60]],
+ why:'Feed from full green-up (soil near 65 °F) to about 6 weeks before the first fall frost. Late nitrogen raises winter injury and spring dead spot.'},
+{name:'Seed or overseed',kind:'cult',src:'purs',on:f=>!GR[f.grass].warm,segs:X=>{const a=X.dn(72)||X.Y0+212;return[[a,X.fr28?Math.max(a+14,X.fr28-45):X.dn(60)],[X.up(50),X.up(62)]]},
+ why:'Late summer is best: warm soil, cooling air and fewer weeds. Seed by about 45 days before the first hard freeze. Spring seeding (second bar) is second choice because of crabgrass and summer stress.'},
+{name:'Seed, sprig or sod',kind:'cult',src:'ncl',on:f=>!!GR[f.grass].warm,segs:X=>[[X.up(70),X.fr32?X.fr32-75:X.Y1-90]],
+ why:'Plant once soil stays above about 65 to 70 °F, early enough to fill in before fall (about 75 days before the first frost; estimate).'},
+{name:'Core aerate or verticut',kind:'cult',src:'purs,gp',on:f=>!GR[f.grass].warm,segs:X=>[[X.up(52),X.up(65)],[X.dn(72)||X.Y0+212,X.dn(55)]],
+ why:'Cultivate when growth potential is high enough for holes to heal: spring and late summer into fall. Skip the summer heat.'},
+{name:'Core aerate or verticut',kind:'cult',src:'ncl,gp',on:f=>!!GR[f.grass].warm,segs:X=>[[X.up(72),X.fr32?X.fr32-45:X.Y1-75]],
+ why:'Cultivate during strong summer growth so holes and verticut lines heal within a couple of weeks.'},
+{name:'Overseed ryegrass for winter color',kind:'cult',src:'gp',on:f=>has(f,'berm')&&f.use!=='green',segs:X=>{const a=X.dn(77);return X.fr32?[[a,a&&a+21]]:[]},
+ why:'Opens as bermudagrass slows and cool-season growth potential passes warm-season (7-day average near 77 °F), and runs about 3 weeks (estimate). Skip it if you want a dormant lawn.'},
+{name:'Fall preemergence for annual bluegrass',kind:'weed',src:'ncpoa',on:f=>!!GR[f.grass].warm&&f.use!=='green',segs:X=>[[X.dn(72),X.dn(65)]],
+ why:'Apply when soil cools to about 70 °F to stop Poa annua and other winter weeds. Not on areas you will overseed.'},
+{name:'Snow mold prevention',kind:'pest',src:'tdl',on:f=>!GR[f.grass].warm,segs:X=>X.cold?[[X.dn(45),X.dn(35)]]:[],
+ why:'Gray and pink snow mold: one preventive fungicide in late fall before lasting snow cover (estimate of timing from temperature).'},
+{name:'Summer patch prevention',kind:'pest',src:'sp',on:f=>has(f,'kbg'),segs:X=>{const a=X.up(65);return[[a,a&&a+5],[a&&a+28,a&&a+33]]},
+ why:'Preventive fungicide when soil at 2 in reaches about 65 °F (estimated from air temperature), repeated about 28 days later.'},
+{name:'Spring dead spot fungicide',kind:'pest',src:'ncsu',on:f=>has(f,'berm'),segs:X=>{const a=X.dn(70);return X.fr32?[[a,a&&a+5],[a&&a+21,a&&a+28]]:[]},
+ why:'Start when fall soil temperature falls to 70 °F (estimated from air temperature), repeat 21 to 28 days later. Water in with about 1/8 in.'},
+{name:'Large patch fungicide',kind:'pest',src:'ncsu,ksl',on:f=>has(f,'zoy'),segs:X=>{const a=X.dn(70);return[[X.up(55),X.up(65)],[a,a&&a+5],[a&&a+21,a&&a+28]]},
+ why:'Fall applications start when soil falls to 70 °F for 5 days, with a repeat in 3 to 4 weeks. Watch again in spring as soil warms through the 50s and 60s °F (estimate).'},
+{name:'White grubs',kind:'pest',src:'uwjb,pot',on:f=>f.use!=='green',segs:X=>[[X.g('g50',400),X.g('g50',1000)],[X.g('g50',2000),X.g('g50',2600)]],
+ why:'Preventive products go on before Japanese beetle and chafer eggs hatch (beetles fly near 1,000 GDD base 50 °F); chlorantraniliprole can go on in spring. The second bar is curative timing for small grubs (estimate): treat only at about 6 to 10 grubs per square foot.'},
+{name:'Chinch bugs',kind:'pest',src:'pot',on:f=>has(f,'kbg','prg','zoy','buff'),segs:X=>{const s=X.span(r=>r.t7>=75);return s?[s]:[]},
+ why:'Scout sunny, dry spots and along pavement in hot weather (7-day average 75 °F or more; estimate). Damage looks like drought that water does not fix.'},
+{name:'Fall armyworm',kind:'pest',src:'pot',on:f=>has(f,'berm','zoy'),segs:X=>{const a=Math.max(X.Y0+196,X.up(75)||0);return[[a,X.fr32||X.Y1]]},
+ why:'Scout for caterpillars and fast-spreading brown areas from midsummer until frost, especially in the South after moths blow in (estimate).'}
+];
+const KC={weed:'var(--grn)',n:'var(--soil)',cult:'var(--mutbar)',pest:'var(--red)',pgr:'var(--gold)',water:'var(--h2o)'};
+
+/* ---------- storage ---------- */
+const LS={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const DY=new Date().getFullYear();
+const DEMO=[{id:'demo1',demo:true,name:'Practice green (sample)',grass:'bent',use:'green',loc:'Madison, WI 53706',place:'Madison, Wisconsin',lat:43.07,lon:-89.41,soil:'usga',irrig:true,rate:.6,irr:[]},
+{id:'demo2',demo:true,name:'Front lawn (sample)',grass:'kbg',use:'lawn',loc:'Lincoln, NE 68508',place:'Lincoln, Nebraska',lat:40.81,lon:-96.70,soil:'siloam',irrig:true,rate:1.5,irr:[]},
+{id:'demo3',demo:true,name:'Bermuda fairway (sample)',grass:'berm',use:'fairway',loc:'Stillwater, OK 74074',place:'Stillwater, Oklahoma',lat:36.12,lon:-97.07,soil:'loam',irrig:true,rate:.5,irr:[]}];
+let ST=LS.get('turf-v1')||{sites:DEMO,active:'demo1'};
+if(!ST.sites||!ST.sites.length)ST={sites:DEMO,active:'demo1'};
+const save=()=>LS.set('turf-v1',ST);
+const site=()=>ST.sites.find(f=>f.id===ST.active)||ST.sites[0];
+let W=null,R=null,asOfN=null,editing=null,YR=yOf(realToday());
+
+/* ---------- weather ---------- */
+function ra(lat,J){const phi=lat*Math.PI/180,dr=1+.033*Math.cos(2*Math.PI*J/365),dl=.409*Math.sin(2*Math.PI*J/365-1.39),ws=Math.acos(clamp(-Math.tan(phi)*Math.tan(dl),-1,1));return 37.586*dr*(ws*Math.sin(phi)*Math.sin(dl)+Math.cos(phi)*Math.cos(dl)*Math.sin(ws))}
+function harg(tx,tn,lat,n){const x=f2c(tx),y=f2c(tn);return Math.max(0,.0023*.408*ra(lat,doy(n))*((x+y)/2+17.8)*Math.sqrt(Math.max(0,x-y)))}
+function synth(lat,s,e,seed,hum){let k=seed;const r=()=>(k=k*16807%2147483647)/2147483647;let a=0;const out={s,tx:[],tn:[],p:[],et:[],rh:[],wh:[]};
+ for(let n=s;n<=e;n++){const J=doy(n),sh=(Math.abs(lat)-42)*1.3;a=.75*a+(r()-.5)*10;const wet=r()<.3;const tm=48-sh+28*Math.sin(2*Math.PI*(J-111)/365)+a-(wet?3:0);const dt=19+3*Math.sin(2*Math.PI*(J-100)/365);
+  const tx=tm+dt/2,tn=tm-dt/2;const pm=(.095+.065*Math.sin(2*Math.PI*(J-80)/365))*25.4;
+  out.tx.push(+tx.toFixed(1));out.tn.push(+tn.toFixed(1));out.p.push(wet?+(-Math.log(1-r()*.999)*pm/.3).toFixed(1):0);out.et.push(+harg(tx,tn,lat,n).toFixed(2));
+  if(hum){const rh=clamp((wet?80:58)+6*Math.sin(2*Math.PI*(J-120)/365)+(r()-.5)*16,25,99);out.rh.push(+rh.toFixed(0));out.wh.push(Math.round(clamp((rh-62)*.55+(r()-.5)*4,0,24)))}}
+ return out}
+const toDays=c=>{const d={};c.tx.forEach((t,i)=>{d[c.s+i]={tx:t,tn:c.tn[i],p:c.p[i],et:c.et[i],rh:c.rh[i]??null,wh:c.wh[i]??null}});return d};
+function demoWx(f){const s=d2n((DY-1)+'-12-01');return{demo:true,days:toDays(synth(f.lat,s,s+800,7919+DY,true)),clim:synth(f.lat,d2n((DY-10)+'-01-01'),d2n((DY-1)+'-12-31'),104729)}}
+async function getJSON(u){const r=await fetch(u);if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}
+const DV='temperature_2m_max,temperature_2m_min,precipitation_sum,et0_fao_evapotranspiration';
+async function fetchWx(f){const T=realToday(),Y0=d2n(yOf(T)+'-01-01'),q=`latitude=${f.lat.toFixed(3)}&longitude=${f.lon.toFixed(3)}&daily=${DV}&timezone=auto`,days={},hum={};
+ const put=(j,pri)=>{const d=j.daily,u=j.daily_units||{};const pf=u.precipitation_sum==='inch'?25.4:1,ef=u.et0_fao_evapotranspiration==='inch'?25.4:1,tf=(u.temperature_2m_max||'').includes('F')?(x=>x):c2f;
+  d.time.forEach((t,i)=>{if(d.temperature_2m_max[i]==null||d.temperature_2m_min[i]==null)return;const n=d2n(t);if(days[n]&&!pri)return;days[n]={tx:+tf(d.temperature_2m_max[i]).toFixed(1),tn:+tf(d.temperature_2m_min[i]).toFixed(1),p:(d.precipitation_sum[i]||0)*pf,et:d.et0_fao_evapotranspiration[i]==null?null:d.et0_fao_evapotranspiration[i]*ef}});
+  const h=j.hourly;if(h&&h.time&&h.relative_humidity_2m){const o={};h.time.forEach((t,i)=>{const v=h.relative_humidity_2m[i];if(v==null)return;const n=d2n(t.slice(0,10)),a=o[n]||(o[n]={s:0,c:0,w:0});a.s+=v;a.c++;if(v>=90)a.w++});
+   for(const n in o){const a=o[n];if(a.c<20)continue;if(hum[n]&&!pri)continue;hum[n]={rh:+(a.s/a.c).toFixed(1),wh:a.w}}}};
+ const jobs=[];
+ jobs.push(getJSON(`https://api.open-meteo.com/v1/forecast?${q}&hourly=relative_humidity_2m&past_days=${clamp(T-Y0+8,8,92)}&forecast_days=16`).then(j=>put(j,false)));
+ if(T-Y0>80)jobs.push(getJSON(`https://archive-api.open-meteo.com/v1/archive?${q}&hourly=relative_humidity_2m&start_date=${n2d(Y0-7)}&end_date=${n2d(T-3)}`).then(j=>put(j,true)).catch(()=>{}));
+ let clim=null;const y=yOf(T);
+ jobs.push(getJSON(`https://archive-api.open-meteo.com/v1/archive?${q}&start_date=${y-10}-01-01&end_date=${y-1}-12-31`).then(j=>{const d=j.daily,tf=((j.daily_units||{}).temperature_2m_max||'').includes('F')?(x=>x):c2f;clim={s:d2n(d.time[0]),tx:d.temperature_2m_max.map(x=>x==null?null:+tf(x).toFixed(1)),tn:d.temperature_2m_min.map(x=>x==null?null:+tf(x).toFixed(1)),p:d.precipitation_sum.map(x=>x||0),et:d.et0_fao_evapotranspiration}}));
+ await Promise.all(jobs);
+ for(const n in days){const h=hum[n];days[n].rh=h?h.rh:null;days[n].wh=h?h.wh:null}
+ return{at:T,key:wkey(f),days,clim}}
+const wkey=f=>f.lat.toFixed(3)+','+f.lon.toFixed(3);
+
+async function geocode(t){t=t.trim();let m=t.match(/^(-?\d+(?:\.\d+)?)\s*[, ]\s*(-?\d+(?:\.\d+)?)$/);
+ if(m)return{lat:+m[1],lon:+m[2],place:(+m[1]).toFixed(3)+', '+(+m[2]).toFixed(3)};
+ m=t.match(/^\d{5}$/);if(m){const j=await getJSON('https://api.zippopotam.us/us/'+t);const p=j.places[0];return{lat:+p.latitude,lon:+p.longitude,place:p['place name']+', '+p['state abbreviation']+' '+t}}
+ try{const j=await getJSON('https://nominatim.openstreetmap.org/search?format=json&limit=1&q='+encodeURIComponent(t));if(j[0])return{lat:+j[0].lat,lon:+j[0].lon,place:j[0].display_name.split(',').slice(0,3).join(',')}}catch(e){}
+ const j=await getJSON('https://geocoding-api.open-meteo.com/v1/search?count=1&name='+encodeURIComponent(t.split(',')[0]));if(j.results&&j.results[0]){const r=j.results[0];return{lat:r.latitude,lon:r.longitude,place:r.name+', '+(r.admin1||r.country||'')}}
+ throw new Error('not found')}
+
+/* ---------- climate normals ---------- */
+const NM=new WeakMap();function normals(clim){if(!NM.has(clim))NM.set(clim,normals0(clim));return NM.get(clim)}
+function normals0(clim){const a={};for(let i=0;i<clim.tx.length;i++){if(clim.tx[i]==null||clim.tn[i]==null)continue;const n=clim.s+i,k=mdk(n),o=a[k]||(a[k]={tx:0,tn:0,p:0,et:0,c:0,e:0});o.tx+=clim.tx[i];o.tn+=clim.tn[i];o.p+=clim.p[i]||0;if(clim.et[i]!=null){o.et+=clim.et[i];o.e++}o.c++}
+ for(const k in a){const o=a[k];o.tx/=o.c;o.tn/=o.c;o.p/=o.c;o.et=o.e?o.et/o.e:3}return a}
+const FM=new WeakMap();function frost(clim){if(!FM.has(clim))FM.set(clim,frost0(clim));return FM.get(clim)}
+function frost0(clim){const f28={},f32={};let js=0,jc=0;for(let i=0;i<clim.tn.length;i++){const t=clim.tn[i];if(t==null)continue;const n=clim.s+i,y=yOf(n),J=doy(n);if(J>200&&t<=28&&!f28[y])f28[y]=J;if(J>200&&t<=32&&!f32[y])f32[y]=J;if(J<=31&&clim.tx[i]!=null){js+=(clim.tx[i]+t)/2;jc++}}
+ const yrs=new Set();for(let i=0;i<clim.tn.length;i+=365)yrs.add(yOf(clim.s+i));
+ const med=o=>{const v=Object.values(o).sort((a,b)=>a-b);return v.length>=yrs.size/2?v[Math.floor(v.length/2)]:null};return{fall:med(f28),fall32:med(f32),jan:jc?js/jc:null}}
+
+/* ---------- model ---------- */
+function run(f,Wx,T){const g=GR[f.grass],warm=!!g.warm,S=SOILS[f.soil]||SOILS.loam,N=normals(Wx.clim),fr=frost(Wx.clim);
+ const Y=YR,Y0=d2n(Y+'-01-01'),Y1=d2n((Y+1)+'-01-01')-1,F15=d2n(Y+'-02-15'),lastData=Wx.demo?T+16:Infinity;
+ const all=[];
+ for(let n=Y0-7;n<=Y1;n++){const w=Wx.days[n],m=N[mdk(n)]||N[mdk(n-1)]||{tx:60,tn:40,p:2,et:3};let r;
+  if(w&&n<=lastData)r={tx:w.tx,tn:w.tn,p:w.p||0,et:w.et??harg(w.tx,w.tn,f.lat,n),rh:w.rh??null,wh:w.wh??null,src:n<=T?'o':'f'};
+  else r={tx:m.tx,tn:m.tn,p:m.p,et:m.et,rh:null,wh:null,src:'n'};
+  r.n=n;r.tm=(r.tx+r.tn)/2;r.gp=GPc(r.tm,warm);r.ntm=(m.tx+m.tn)/2;r.ngp=GPc(r.ntm,warm);all.push(r)}
+ const avg=(i,k)=>{let s=0,c=0;for(let j=Math.max(0,i-6);j<=i;j++){s+=all[j][k];c++}return s/c};
+ let g32f=0,g50f=0,g50=0,n32=0;
+ all.forEach((r,i)=>{r.t7=avg(i,'tm');r.nt7=avg(i,'ntm');r.tn7=avg(i,'tn');r.tx7=avg(i,'tx');r.gp7=avg(i,'gp');r.ngp7=avg(i,'ngp');
+  if(r.n>=Y0){g50+=Math.max(0,r.tm-50)}if(r.n>=F15){g32f+=Math.max(0,r.tm-32);g50f+=Math.max(0,r.tm-50);n32+=Math.max(0,r.ntm-32)}
+  r.g32f=g32f;r.g50f=g50f;r.g50=g50;r.n32=n32;
+  if(r.rh!=null){let ok=true,sT=0,sR=0;for(let k=i-4;k<=i;k++){const q=all[k];if(!q||q.rh==null){ok=false;break}sT+=f2c(q.tm);sR+=q.rh}
+   if(ok){const aT=sT/5,aR=sR/5;r.ds=aT>=10&&aT<=35?100/(1+Math.exp(11.4041-.0894*aR-.1932*aT)):0}
+   const tn=f2c(r.tn);r.bp=-21.5+.15*r.rh+1.4*tn-.033*tn*tn;
+   if(r.wh!=null){r.py=f2c(r.tx)>30&&tn>20&&r.wh>=14;r.gls=f2c(r.tm)>=25&&r.wh>=12}}});
+ const yr=all.slice(7),L=yr.length,rAt=n=>yr[clamp(n-Y0,0,L-1)];
+ const pk=yr.reduce((a,r,i)=>r.nt7>yr[a].nt7?i:a,0);
+ const fr28=fr.fall?Y0+fr.fall-1:null,fr32=fr.fall32?Y0+fr.fall32-1:null;
+ const X={Y0,Y1,fr28,fr32,cold:fr.jan!=null&&fr.jan<28,fall0:Y0+212,
+  g:(k,v)=>{const r=yr.find(r=>r[k]>=v);return r?r.n:null},
+  /* up: first spring day the 7-day mean stays at or above x for 5 days; dn: first day after the normal summer peak it stays at or below x for 5 days */
+  up:x=>{for(let i=0;i<=pk;i++){let ok=true;for(let j=i;j<i+5&&j<L;j++)if(yr[j].t7<x){ok=false;break}if(ok)return yr[i].n}return null},
+  dn:x=>{if(yr[pk].nt7<=x)return null;for(let i=pk;i<L;i++){let ok=true;for(let j=i;j<i+5&&j<L;j++)if(yr[j].t7>x){ok=false;break}if(ok)return yr[i].n}return null},
+  span:c=>{let a=null,b=null;yr.forEach(r=>{if(c(r)){if(a==null)a=r.n;b=r.n}});return a==null?null:[a,b]},
+  pgr:()=>{const a=warm?X.up(65):X.g('g32f',200),b=warm?X.dn(60):X.dn(50);if(a==null)return[];const out=[];let last=rAt(a).g32f;for(const r of yr){if(r.n<a)continue;if(b&&r.n>b)break;if(r.n===a||r.g32f-last>=360){out.push([r.n,r.n+1]);last=r.g32f}if(out.length>30)break}return out}};
+ const srcAt=n=>rAt(n).src;
+ const stOf=segs=>segs.every(s=>s.B.n<T)?'done':segs.some(s=>s.A.n<=T&&s.B.n>=T)?'now':segs.some(s=>s.A.n>T)?'next':'done';
+ const mk=(segs)=>segs.filter(s=>s[0]!=null&&s[1]!=null&&s[1]>=s[0]).map(([a,b])=>({A:{n:a,src:srcAt(a)},B:{n:b,src:srcAt(b)}}));
+ const acts=[];
+ JOBS.forEach(j=>{if(!j.on(f))return;const segs=mk(j.segs(X));if(!segs.length)return;acts.push({name:j.name,kind:j.kind,why:j.why,src:j.src,segs,st:stOf(segs),A:segs[0].A})});
+ g.risk.forEach(k=>{const Rk=RISK[k],sp=X.span(Rk.season),segs=sp?mk([sp]):[];const hiDays=yr.filter(r=>r.src!=='n'&&r.rh!=null&&Rk.hi(r)).map(r=>r.n);
+  const soon=hiDays.filter(n=>n>=T-2&&n<=T+7);let st=segs.length?stOf(segs):'next';if(soon.length)st='now';
+  acts.push({name:Rk.name+' risk',kind:'pest',why:Rk.why,src:Rk.src,segs,st,A:segs[0]?segs[0].A:{n:Y1,src:'n'},risk:k,hiDays,soon,rare:!segs.length})});
+ acts.sort((a,b)=>a.A.n-b.A.n);
+ /* water balance, FAO-56 single coefficient with monthly turf Kc */
+ const awc=S[1]-S[2],zr=(g.root[f.use]||8)*.0254,TAW=awc*zr*1000,cn=CNT[S[3]],Sx=1000/cn-10,p0=warm?.5:.4,irr={};(f.irr||[]).forEach(e=>{const n=d2n(e.d);irr[n]=(irr[n]||0)+e.a*25.4});
+ let Dr=0;const wb=[],wEnd=Math.min(Y1,Math.max(T,Y0)+16);
+ for(let n=Y0;n<=wEnd;n++){const r=yr[n-Y0],kc=(warm?KC_WARM:KC_COOL)[D(n).getUTCMonth()],etc=kc*r.et,p=clamp(p0+.04*(5-etc),.1,.8),RAW=p*TAW,ks=Dr>RAW?Math.max(0,(TAW-Dr)/((1-p)*TAW)):1,eta=ks*etc;
+  const Pi=r.p/25.4,Q=Pi>.2*Sx?(Pi-.2*Sx)**2/(Pi+.8*Sx)*25.4:0,I=irr[n]||0;
+  Dr=Dr-(r.p-Q)-I+eta;let dp=0;if(Dr<0){dp=-Dr;Dr=0}if(Dr>TAW)Dr=TAW;
+  wb.push({n,src:r.src,TAW,RAW,Dr,ks,etc,eta,kc,p:r.p,Q,I,dp})}
+ /* nitrogen split by monthly normal growth potential (Woods 2013); warm-season stops 6 weeks before first frost */
+ const mg=Array(12).fill(0),mc=Array(12).fill(0);yr.forEach(r=>{const m=D(r.n).getUTCMonth();mg[m]+=r.ngp;mc[m]++});
+ const cut=warm&&fr32?D(fr32-42).getUTCMonth():12;const w=mg.map((s,m)=>{const v=s/mc[m];return v<.1||m>cut?0:v}),ws=w.reduce((a,b)=>a+b,0)||1,Nyr=g.N[f.use]||g.N[g.uses[0]];
+ const nPlan=w.map((v,m)=>({m,gp:mg[m]/mc[m],n:Nyr*v/ws}));
+ return{g,S,warm,Y0,Y1,T,yr,all,acts,wb,fr,fr28,fr32,X,TAW,nPlan,Nyr,rAt}}
+
+/* ---------- render ---------- */
+const srcWord={o:'',f:'forecast',n:'projected'};
+const dWord=(a,sh)=>(a.src==='n'?'~':'')+(sh?fmt(a.n):fmtY(a.n));
+function msg(t,cls){const m=$('#msg');m.hidden=!t;m.className='msg'+(cls?' '+cls:'');m.textContent=t||''}
+function gpWord(r,warm){const gp=r.gp7,t=r.t7;
+ let a=gp>=.7?'Strong growth':gp>=.4?'Moderate growth':gp>=.1?'Slow growth':'Little or no growth';
+ let b=gp>=.7?'':warm?(t<60?' — too cool for warm-season grass'+(t<50?', dormant':''):t>95?' — very hot':' — still cool for warm-season grass'):(t>68?' — summer heat is slowing it':' — too cool'+(t<40?', dormant':''));
+ return a+b}
+function mowText(f,r){const g=GR[f.grass],h=g.mow[f.use]||g.mow[g.uses[0]],gp=r.gp7,hs=h.map(x=>x<1?x.toFixed(3).replace(/0+$/,'').replace(/\.$/,''):x).join(' to ')+' in';
+ const fq=f.use==='green'?(gp>=.1?'daily or nearly so':'only as needed'):gp>=.7?'2 to 3 times a week':gp>=.4?'every 5 to 7 days':gp>=.1?'every 10 to 14 days, as needed':'not needed now';return[hs,fq]}
+function render(){const f=site();if(!f||!W)return;const T=asOfN;R=run(f,W,T);const{g,yr,acts,warm,Y0,Y1,fr28,fr32,rAt}=R;const r=rAt(T),rT=realToday();
+ $('#who').textContent=f.name+' · '+g.name+' · '+USES[f.use].toLowerCase()+' · '+(f.place||f.loc);
+ $('#gpBig').textContent=pct(r.gp7);$('#stname').textContent=gpWord(r,warm)+'. Today '+Math.round(r.tm)+' °F average (best for '+(warm?'warm':'cool')+'-season grass: '+(warm?88:68)+' °F).';
+ const [mh,mf]=mowText(f,r),diff=r.g32f-r.n32;
+ const nextA=acts.find(x=>x.st==='next'&&!x.rare);
+ const figs=[[num(r.g32f)+' GDD',T<d2n(YR+'-02-15')?'base 32 °F; the count starts Feb 15':'base 32 °F since Feb 15 · '+(Math.abs(diff)<15?'on pace with normal':(diff>0?num(diff)+' ahead of':num(-diff)+' behind')+' normal')],
+  [num(r.g50)+' GDD','base 50 °F since Jan 1 (insects)'],
+  ['Mow at '+mh,mf+'; take off no more than a third of the leaf '+cite('turg')],
+  [fr28?'~'+fmt(fr28):'Rare here','typical first 28 °F freeze'+(fr32?' (first 32 °F frost ~'+fmt(fr32)+')':'')]];
+ $('#figs').innerHTML=figs.map(x=>`<div><b>${esc(x[0])}</b><span>${x[1]}</span></div>`).join('');
+ /* this week */
+ const soon=acts.filter(x=>!x.risk&&x.segs.some(s=>(s.A.n<=T&&s.B.n>=T)||(s.A.n>T&&s.A.n<=T+10))).slice(0,5);
+ const seg=x=>x.segs.find(s=>s.B.n>=T)||x.segs[x.segs.length-1];
+ const warn=acts.filter(x=>x.risk&&x.soon.length).map(x=>`${RISK[x.risk].name}: high risk ${x.soon.slice(0,4).map(n=>fmt(n)+(n>T?'':n<T?' (past)':' (today)')).join(', ')}${x.soon.length>4?' and more':''}. ${RISK[x.risk].why.split('. ')[1]||''}`);
+ if(warm&&fr32&&T<fr32&&T>=fr32-10)warn.push('First frost is typically about '+fmt(fr32)+'. Warm-season grass will go dormant soon.');
+ $('#nowbox').innerHTML=`<h3>${(f.demo||T===rT)?'Jobs now and in the next 10 days':'Jobs around '+fmt(T)+' and the 10 days after'}</h3><ul>${soon.length?soon.map(x=>{const s=seg(x);return`<li><b>${esc(x.name)}</b> <span style="white-space:nowrap">${fmt(s.A.n)} to ${fmt(s.B.n)}</span><small>${esc(x.why)}</small></li>`}).join(''):`<li>Nothing due right now.${nextA?' Next up: <b>'+esc(nextA.name)+'</b> around '+dWord((nextA.segs.find(s=>s.A.n>T)||nextA.segs[0]).A,1)+'.':YR===yOf(realToday())&&!f.demo?' To plan next season, pick '+(YR+1)+' in the year menu at the top.':''}</li>`}${warn.map(t=>`<li class="warnline">${esc(t)}</li>`).join('')}</ul>`;
+ renderTank();renderGP();renderGantt();renderRisk();renderWater();renderSide();renderN();renderLists();
+ {const st=f.demo?'sample weather':T===rT?'today':T<rT?'recorded weather':T<=rT+16?'forecast':'projected, normal weather';$('#asofL').innerHTML=esc(fmtY(T))+'<small>'+esc(st)+'</small>'}
+}
+function renderTank(){const w=R.wb.filter(x=>x.n<=R.T).pop();const t=$('#tankt');
+ if(!w){$('#tfill').style.height='100%';$('#traw').style.bottom='60%';t.innerHTML='<p>The water balance starts on January 1.</p>';return}
+ const p=(w.TAW-w.Dr)/w.TAW,stress=1-w.RAW/w.TAW;$('#tfill').style.height=(p*100).toFixed(1)+'%';$('#traw').style.bottom=(stress*100).toFixed(1)+'%';
+ t.innerHTML=`<p class="who" style="margin:0">Soil water the grass can use</p><div class="big">${Math.round(p*100)}%</div><p><b>${IN(w.TAW-w.Dr)} in</b> of ${IN(w.TAW)} in left in the root zone (top ${(GR[site().grass].root[site().use]||8)} in of ${esc(R.S[0].toLowerCase())}).</p><p class="${w.ks<1?'warnline':''}">${w.ks<1?'Below the stress line: the grass is short of water.':'Above the stress line (dashed): no water stress.'}</p>`}
+function monthTicks(Y0,Y1,x,top,bot,H,narrow){let s='';for(let m=0;m<12;m++){const n=Math.round(Date.UTC(YR,m,1)/DAY);s+=`<line x1="${x(n)}" x2="${x(n)}" y1="${top}" y2="${bot}" stroke="var(--line)"/>`+(narrow&&m%2?'':`<text x="${x(n)+3}" y="${H-8}">${MON[m]}</text>`)}return s}
+function renderGP(){const svg=$('#gsvg'),{yr,T,Y0,Y1,warm}=R;const Wd=svg.clientWidth,H=svg.clientHeight;if(!Wd)return;const m={l:44,r:12,t:12,b:26},cw=Wd-m.l-m.r,ch=H-m.t-m.b;
+ const x=n=>m.l+(n-Y0)/(Y1-Y0)*cw,y=v=>m.t+ch*(1-v);
+ let gr='';[0,.25,.5,.75,1].forEach(v=>{gr+=`<line x1="${m.l}" x2="${Wd-m.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${m.l-6}" y="${y(v)+4}" text-anchor="end">${v*100}%</text>`});
+ const pth=(rs,k)=>rs.map((r,i)=>(i?'L':'M')+x(r.n).toFixed(1)+' '+y(r[k]).toFixed(1)).join('');
+ const act=yr.filter(r=>r.src!=='n');const fx=x(clamp(T,Y0,Y1));
+ svg.innerHTML=`<rect x="${m.l}" y="${y(1)}" width="${cw}" height="${y(.5)-y(1)}" fill="color-mix(in oklab,var(--grn) 12%,transparent)"/>${gr}${monthTicks(Y0,Y1,x,m.t,H-m.b,H,Wd<520)}<path d="${pth(yr,'ngp7')}" fill="none" stroke="var(--mutbar)" stroke-width="2" stroke-dasharray="6 4"/>${act.length?`<path d="${pth(act,'gp7')}" fill="none" stroke="var(--grn)" stroke-width="3"/>`:''}<line x1="${fx}" x2="${fx}" y1="${m.t}" y2="${H-m.b}" stroke="var(--ink)" stroke-width="2"/><text x="${fx+(fx>Wd-120?-6:6)}" y="${m.t+14}" text-anchor="${fx>Wd-120?'end':'start'}" style="fill:var(--ink);font-weight:600">${fmt(T)}</text>`;
+ const pk=yr.reduce((a,r)=>r.ngp7>a.ngp7?r:a,yr[0]);
+ $('#gSub').textContent=warm?`Warm-season grass grows best in the heat of summer; here growth potential normally peaks near ${pct(pk.ngp7)} around ${fmt(pk.n)}.`:`Cool-season grass grows best in spring and fall. Where summers are hot the curve dips in July and August: that is summer stress, not a lack of water. Normal peak here: ${pct(pk.ngp7)} around ${fmt(pk.n)}.`}
+function renderGantt(){const{Y0,Y1,acts,T,yr}=R;const P=n=>clamp((n-Y0)/(Y1-Y0+1)*100,0,100);
+ let ms='';for(let mm=0;mm<12;mm++){const n=Math.round(Date.UTC(YR,mm,1)/DAY);ms+=`<i style="left:${P(n)}%">${MON[mm]}</i>`}
+ const stops=[];for(let i=0;i<yr.length;i+=7){const r=yr[i],v=Math.round((r.src==='n'?r.ngp7:r.gp7)*100);stops.push(`color-mix(in oklab,var(--grn) ${v}%,var(--bg)) ${(i/yr.length*100).toFixed(1)}%`)}
+ const today=T>=Y0&&T<=Y1?`<div class="todayline" style="left:calc(var(--lc) + ${P(T)/100} * var(--tw))"><span>${fmt(T)}</span></div>`:'';
+ $('#ribSub').textContent=`Each window comes from a published model or extension guide, dated with ${W.demo?'sample':'your'} weather. Numbers in brackets point to the sources at the bottom. The black line is the viewing date.`;
+ const head=`<div class="grow" style="border:0;padding-bottom:0"><div class="gname">Growth potential<small>darker green = faster growth</small></div><div class="ribw"><div class="gpstrip" style="background:linear-gradient(90deg,${stops.join(',')})"></div><div class="months">${ms}</div></div><div class="gdate"></div></div>`;
+ const curA=x=>(x.segs.find(s=>s.B.n>=T)||x.segs[0]||{A:x.A}).A;
+ const stW=x=>x.st==='done'?'done':x.st==='now'?'open now':curA(x).src==='o'?'':curA(x).src==='f'?'forecast':'projected';
+ const segDate=x=>{const s=x.segs.find(s=>s.B.n>=T)||x.segs[x.segs.length-1];return s?(s.A.src==='n'?'~':'')+fmt(s.A.n)+' to '+fmt(s.B.n):''};
+ const bars=(x,top,lab)=>x.segs.map(s=>`<div class="gb ${s.A.src==='n'?'n':''} ${s.B.n<T&&lab?'dn':''}" style="--c:${KC[x.kind]};left:${P(s.A.n)}%;width:${Math.max(.6,P(s.B.n+1)-P(s.A.n))}%${top!=null?';top:'+top+'px':''}" title="${esc(x.name+', '+fmt(s.A.n)+' to '+fmt(s.B.n))}">${lab?'<b>'+lab+'</b>':''}</div>`).join('');
+ const one=x=>`<div class="grow st-${x.st}"><div class="gname">${esc(x.name)}<small>${esc(x.why)} ${cite(x.src)}</small></div><div class="track">${bars(x)}</div><div class="gdate">${segDate(x)}<em>${stW(x)}</em></div></div>`;
+ /* every pest and disease item shares one row: numbered red bars in lanes, dark ticks for high-risk days, a red note for each below */
+ const pa=acts.filter(x=>x.kind==='pest'),lanes=[];
+ const pb=pa.map((x,k)=>{const a=Math.min(...x.segs.map(s=>P(s.A.n)),...(x.hiDays||[]).map(P),101),b=Math.max(...x.segs.map(s=>P(s.B.n+1)),...(x.hiDays||[]).map(n=>P(n+1)),-1);if(a>100)return'';
+  let l=lanes.findIndex(e=>e<a-.5);if(l<0){l=lanes.length;lanes.push(b)}else lanes[l]=b;const top=3+l*17;
+  return bars(x,top,k+1)+(x.hiDays||[]).map(n=>`<div class="tick" style="left:${P(n)}%;top:${top}px;height:14px" title="${esc(x.name+': high, '+fmt(n))}"></div>`).join('')}).join('');
+ const nOpen=pa.filter(x=>x.st==='now').length,nNext=pa.filter(x=>x.st==='next').length;
+ const rw=x=>{if(!x.risk)return'';const h=x.hiDays.filter(n=>n<=T+16);return h.length?` High-risk days so far: ${h.length}${x.soon.length?', next: '+x.soon.filter(n=>n>=T).slice(0,3).map(fmt).join(', '):''}.`:x.rare?' Normal temperatures here rarely favor it.':''};
+ const prow=pa.length?`<div class="grow pests"><div class="gname">Pests and disease<small>${pa.length} to watch for ${esc(R.g.name.toLowerCase())}. Numbers match the notes below.</small></div><div class="track" style="height:${6+Math.max(1,lanes.length)*17}px">${pb}</div><div class="gdate">${nOpen?nOpen+' open now':nNext?nNext+' still ahead':'all done'}<em>${pa.length} items</em></div><div class="blurbs">${pa.map((x,k)=>`<div class="blurb st-${x.st}"><b>${k+1}. ${esc(x.name)}</b><span class="when">${x.segs.length?segDate(x)+(stW(x)?', '+stW(x):''):'no usual season here'}</span>${esc(x.why+rw(x))} ${cite(x.src)}</div>`).join('')}</div></div>`:'';
+ const oa=acts.filter(x=>x.kind!=='pest'),at=pa.length?oa.findIndex(x=>x.A.n>pa[0].A.n):-1;
+ const rows=oa.map((x,i)=>(i===at?prow:'')+one(x)).join('')+(at<0?prow:'');
+ const gt=$('#gantt');gt.innerHTML=head+rows+today;
+ const tl=gt.querySelector('.todayline');if(tl){const tr=gt.querySelector('.gpstrip'),gr=gt.getBoundingClientRect(),rr=tr.getBoundingClientRect();tl.style.setProperty('--lc',(rr.left-gr.left)+'px');tl.style.setProperty('--tw',rr.width+'px')}}
+function renderRisk(){const{yr,T,g}=R,ks=g.risk,rows=yr.filter(r=>r.n>=T-6&&r.n<=T+7&&r.src!=='n');
+ $('#rSub').textContent=rows.length?`The week before and after the viewing date. Turf water use is reference ET times the turf coefficient. ${ks.length?'Red marks a high-risk day. Risk needs hourly humidity, so it shows on recorded and forecast days only.':'Buffalograss has few weather-driven diseases, so no risk columns are shown.'}`:'No recorded or forecast weather for these dates. Move the date slider to within 16 days of today.';
+ if(!rows.length){$('#rtab').innerHTML='';return}
+ const kc=R.warm?KC_WARM:KC_COOL;
+ $('#rtab').innerHTML=`<table><thead><tr><th>Day</th><th>High °F</th><th>Low °F</th><th>Rain in</th><th>Turf water use in</th><th>Humidity</th><th>Growth</th>${ks.map(k=>`<th>${RISK[k].col}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr class="${r.n===T?'today':''}"><td>${WD[D(r.n).getUTCDay()]} ${fmt(r.n)}${r.src==='f'?' <span class="help">fcst</span>':''}</td><td>${Math.round(r.tx)}</td><td>${Math.round(r.tn)}</td><td>${IN(r.p)}</td><td>${IN(r.et*kc[D(r.n).getUTCMonth()])}</td><td>${r.rh==null?'':Math.round(r.rh)+'%'}</td><td>${pct(r.gp)}</td>${ks.map(k=>`<td class="${r.rh!=null&&RISK[k].hi(r)?'hi':''}">${r.rh==null?'':esc(RISK[k].val(r))}</td>`).join('')}</tr>`).join('')}</tbody></table>`}
+function renderSide(){const f=site(),{wb,T}=R,now=wb.filter(x=>x.n<=T),w=now[now.length-1];const box=$('#wside');
+ if(!w){box.innerHTML='<p>The water balance starts on January 1.</p>';$('#wSub').textContent='';return}
+ const sum=k=>now.reduce((a,x)=>a+x[k],0),l7=now.slice(-7),fut=wb.filter(x=>x.n>T);
+ let rec='',bad=false;const hit=fut.find(x=>x.Dr>=x.RAW*.95);const eff=.8,rate=+f.rate||0;
+ const amt=net=>{const gross=net/eff;return`<b>${IN(gross)} in</b> (${IN(net)} in into the soil)${rate?`, about <b>${Math.round(gross/25.4/rate*60)} minutes</b> at ${rate} in/hr`:''}`};
+ const dorm=R.warm&&R.rAt(T).gp7<.1;
+ if(f.irrig){if(w.Dr>=w.RAW*.9){bad=true;rec=`<h3>Water now</h3><p>Apply about ${amt(w.Dr)} to refill the root zone. Water early in the morning so leaves dry by evening.</p>`}
+  else if(hit){rec=`<h3>Next watering about ${fmt(hit.n-1)}</h3><p>With forecast weather the root zone reaches the stress line on ${fmt(hit.n)}. Plan about ${amt(hit.Dr)}. Rain before then pushes the date back.</p>`}
+  else rec=`<h3>No watering needed in the forecast</h3><p>Soil water stays above the stress line through ${fmt(wb[wb.length-1].n)}.</p>`;
+  if(dorm)rec+=`<p class="help">Dormant warm-season grass needs little water; in a dry winter about 1/2 in a month keeps crowns and roots alive.</p>`}
+ else{const sd=now.slice(-14).filter(x=>x.ks<1).length;bad=w.ks<1||!!hit;rec=w.ks<1?`<h3>Grass is short of water</h3><p>Stressed on ${sd} of the last 14 days. ${R.warm?'Warm-season':'Cool-season'} grass may go dormant and turn tan; it usually greens up again after rain.</p>`:hit?`<h3>Dry spell ahead</h3><p>Without rain beyond the forecast, the grass reaches the stress line about ${fmt(hit.n)}.</p>`:`<h3>Water is fine</h3><p>No water stress expected through ${fmt(wb[wb.length-1].n)}.</p>`}
+ box.innerHTML=`<div class="rec ${bad?'bad':''}">${rec}</div><dl class="dl"><dt>Turf water use today</dt><dd>${IN(w.etc)} in/day</dd><dt>Turf coefficient (Kc) this month</dt><dd>${w.kc.toFixed(2)}</dd><dt>Rain, last 7 days</dt><dd>${IN(l7.reduce((a,x)=>a+x.p,0))} in</dd><dt>Water use, last 7 days</dt><dd>${IN(l7.reduce((a,x)=>a+x.eta,0))} in</dd><dt>Rain this year</dt><dd>${IN(sum('p'))} in</dd><dt>Water use this year</dt><dd>${IN(sum('eta'))} in</dd><dt>Irrigation this year</dt><dd>${IN(sum('I'))} in</dd><dt>Runoff</dt><dd>${IN(sum('Q'))} in</dd><dt>Drained below roots</dt><dd>${IN(sum('dp'))} in</dd></dl>`;
+ $('#wSub').textContent=`Root zone: top ${GR[f.grass].root[f.use]||8} in of ${R.S[0].toLowerCase()}, holding ${IN(R.TAW)} in of usable water. ${cite('fao56,kc,kirk')} Shaded area after the viewing date uses the 16-day forecast.`}
+function renderWater(){const svg=$('#wsvg'),wb=R.wb;if(!wb.length||!svg.clientWidth){svg.innerHTML='';return}
+ const Wd=svg.clientWidth,H=svg.clientHeight,m={l:44,r:12,t:14,b:104},rain=46,cw=Wd-m.l-m.r,ch=H-m.t-m.b,n0=wb[0].n,n1=Math.max(wb[wb.length-1].n,n0+1);
+ const x=n=>m.l+(n-n0)/(n1-n0)*cw,mx=Math.max(...wb.map(o=>o.TAW))/25.4*1.08,y=v=>m.t+ch-(v/25.4)/mx*ch,ry=H-26,rs=v=>Math.min(rain,v/25.4/2*rain);
+ const path=f=>wb.map((o,i)=>(i?'L':'M')+x(o.n).toFixed(1)+' '+y(f(o)).toFixed(1)).join('');
+ const area=f=>path(f)+`L${x(wb[wb.length-1].n).toFixed(1)} ${y(0)}L${x(n0)} ${y(0)}Z`;
+ let g='';const step=mx>3?1:mx>1.5?.5:.25;for(let v=0;v<=mx;v+=step)g+=`<line x1="${m.l}" x2="${Wd-m.r}" y1="${y(v*25.4)}" y2="${y(v*25.4)}" stroke="var(--line)"/><text x="${m.l-6}" y="${y(v*25.4)+4}" text-anchor="end">${v} in</text>`;
+ let mt='';const d0=D(n0);for(let k=0;k<14;k++){const n=Math.round(Date.UTC(d0.getUTCFullYear(),d0.getUTCMonth()+k+1,1)/DAY);if(n>n1)break;if(Wd<520&&k%2)continue;mt+=`<line x1="${x(n)}" x2="${x(n)}" y1="${m.t}" y2="${ry}" stroke="var(--line)"/><text x="${x(n)+3}" y="${H-8}">${MON[D(n).getUTCMonth()]}</text>`}
+ const bw=Math.max(1,cw/(n1-n0)*.7);const bars=wb.map(o=>(o.p>1?`<rect x="${x(o.n)-bw/2}" y="${ry-rs(o.p)}" width="${bw}" height="${rs(o.p)}" fill="var(--h2o)" opacity=".55"/>`:'')+(o.I>0?`<rect x="${x(o.n)-bw/2}" y="${ry-rs(o.p)-rs(o.I)}" width="${bw}" height="${rs(o.I)}" fill="var(--grn)"/>`:'')).join('');
+ const T=R.T,fx=x(clamp(T,n0,n1));
+ svg.innerHTML=`${g}${mt}<path d="${area(o=>o.TAW)}" fill="var(--soilf)" stroke="var(--soil)" stroke-width="1.5"/><path d="${area(o=>o.TAW-o.Dr)}" fill="var(--h2o)" opacity=".85"/><path d="${path(o=>o.TAW-o.RAW)}" fill="none" stroke="var(--red)" stroke-width="2" stroke-dasharray="6 4"/>${T<n1?`<rect x="${fx}" y="${m.t}" width="${x(n1)-fx}" height="${ch}" fill="var(--bg)" opacity=".45"/>`:''}<line x1="${m.l}" x2="${Wd-m.r}" y1="${ry}" y2="${ry}" stroke="var(--mut)"/>${bars}<text x="${m.l}" y="${ry-rain-4}">Rain and irrigation (bar height ${Wd<520?'max':'up to'} 2 in)</text>${T>=n0&&T<=n1?`<line x1="${fx}" x2="${fx}" y1="${m.t}" y2="${ry}" stroke="var(--ink)" stroke-width="2"/><text x="${fx+(fx>Wd-120?-6:6)}" y="${m.t+14}" text-anchor="${fx>Wd-120?'end':'start'}" style="fill:var(--ink);font-weight:600">${fmt(T)}</text>`:''}`}
+function renderN(){const{nPlan,Nyr,g,warm,fr32,T}=R,f=site(),cm=D(T).getUTCMonth();
+ $('#nSub').innerHTML=`About <b>${Nyr} lb N per 1,000 sq ft a year</b> for ${esc(g.name.toLowerCase())} as a ${esc(USES[f.use].toLowerCase())} (university range ${g.nr}), split by normal growth potential each month ${cite('woods,gp')}.${warm&&fr32?' Stops about 6 weeks before the first frost '+cite('ncl')+'.':' Most cool-season guides put the biggest share in late summer and fall '+cite('purf')+'.'} Lower it on clippings-returned lawns and sandy soils with care; raise it for heavy traffic.`;
+ $('#ntab').innerHTML=`<table class="ntab"><thead><tr><th>Month</th><th>Growth</th><th>lb N / 1,000 sq ft</th></tr></thead><tbody>${nPlan.map(o=>`<tr class="${o.m===cm?'today':''}"><td>${MON[o.m]}</td><td>${pct(o.gp)}</td><td>${o.n<.05?'—':o.n.toFixed(2)}</td></tr>`).join('')}</tbody></table>`}
+function renderLists(){const f=site();
+ $('#iList').innerHTML=(f.irr||[]).slice().sort((a,b)=>a.d<b.d?-1:1).map(e=>`<li><span>${fmtY(d2n(e.d))}: <b>${(+e.a).toFixed(2)} in</b></span><button type="button" class="lnk" data-rm="${esc(e.d)}|${e.a}">Remove</button></li>`).join('')||'<li><span class="help">No irrigation logged yet.</span></li>';
+ if(!$('#iDate').value)$('#iDate').value=n2d(R.T)}
+
+/* ---------- loading ---------- */
+const NOFETCH='Live weather and address lookup are blocked inside the Claude preview. Open the hosted app or the downloaded index.html file in Chrome, Edge, Safari or Firefox to use live weather. Showing an estimate from typical weather for now.';
+function years(f){const y=f.demo?DY:yOf(realToday());$('#ysel').innerHTML=[y,y+1].map(v=>`<option value="${v}">${v}</option>`).join('');if(YR!==y&&YR!==y+1)YR=y;$('#ysel').value=YR}
+async function load(){const f=site();$('#fsel').innerHTML=ST.sites.map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('');$('#fsel').value=f.id;years(f);
+ if(f.demo){W=demoWx(f);msg('Sample sites use made-up weather so you can see how the dashboard works. Add your own site with New site.')}
+ else{const c=LS.get('turf-wx-'+f.id);W=c&&c.key===wkey(f)?c:null;
+  if(!W||W.at!==realToday()){msg('Loading weather for '+(f.place||f.loc)+'…');try{W=await fetchWx(f);LS.set('turf-wx-'+f.id,W);msg('')}catch(e){if(W)msg('Could not refresh the weather. Showing weather saved on '+fmtY(W.at)+'.','warn');else{const y=yOf(realToday());W={demo:true,est:true,days:{},clim:synth(f.lat,d2n((y-10)+'-01-01'),d2n((y-1)+'-12-31'),104729)};msg(NOFETCH,'warn')}}}}
+ const Y0=d2n(YR+'-01-01'),Y1=d2n((YR+1)+'-01-01')-1,rT=realToday(),def=f.demo?d2n(DY+'-07-14'):rT;asOfN=clamp(asOfN&&asOfN>=Y0&&asOfN<=Y1?asOfN:def,Y0,Y1);
+ $('#bToday').textContent=f.demo?'Reset':'Today';const sl=$('#asof');sl.max=Y1-Y0;sl.value=asOfN-Y0;sl.style.setProperty('--p',((asOfN-Y0)/(Y1-Y0)*100)+'%');render()}
+
+/* ---------- setup form ---------- */
+$('#fSoil').innerHTML=Object.entries(SOILS).map(([k,v])=>`<option value="${k}">${v[0]} (${((v[1]-v[2])*12).toFixed(1)} in water per ft)</option>`).join('');
+$('#fGrass').innerHTML=Object.entries(GR).map(([k,v])=>`<option value="${k}">${v.name} (${v.warm?'warm':'cool'}-season)</option>`).join('');
+function useInput(gk,val){const u=GR[gk].uses;$('#fUse').innerHTML=u.map(k=>`<option value="${k}">${USES[k]}</option>`).join('');$('#fUse').value=u.includes(val)?val:u[0]}
+$('#fGrass').onchange=e=>{useInput(e.target.value,$('#fUse').value);if($('#fUse').value==='green')$('#fSoil').value='usga'};
+$('#fUse').onchange=e=>{if(e.target.value==='green')$('#fSoil').value='usga'};
+function openSetup(f){editing=f?f.id:null;$('#setup').hidden=false;$('#setupH').textContent=f?'Edit '+f.name:'New site';$('#fErr').textContent='';$('#bDel').hidden=!f;
+ const v=f||{name:'',grass:'kbg',use:'lawn',loc:'',soil:'siloam',irrig:true,rate:''};
+ $('#fName').value=f&&f.demo?f.name.replace(' (sample)',''):v.name;$('#fGrass').value=v.grass;useInput(v.grass,v.use);$('#fLoc').value=f&&f.demo?'':v.loc;$('#fSoil').value=v.soil;$('#fIrr').checked=!!v.irrig;$('#fRate').value=v.rate||'';
+ $('#setup').scrollIntoView({behavior:'smooth'});$('#fName').focus({preventScroll:true})}
+$('#bNew').onclick=()=>openSetup(null);$('#bEdit').onclick=()=>openSetup(site());$('#bCancel').onclick=()=>{$('#setup').hidden=true};
+$('#bDel').onclick=()=>{const f=ST.sites.find(x=>x.id===editing);if(!f)return;if($('#bDel').textContent!=='Tap again to delete'){$('#bDel').textContent='Tap again to delete';return}
+ ST.sites=ST.sites.filter(x=>x.id!==editing);LS.del('turf-wx-'+editing);if(!ST.sites.length)ST.sites=DEMO.slice();ST.active=ST.sites[0].id;save();$('#setup').hidden=true;asOfN=null;load()};
+$('#ff').onsubmit=async e=>{e.preventDefault();const name=$('#fName').value.trim(),loc=$('#fLoc').value.trim();
+ if(!name||!loc){$('#fErr').textContent='Add a site name and a location.';return}
+ const old=ST.sites.find(x=>x.id===editing&&!x.demo);let geo=old&&old.loc===loc?{lat:old.lat,lon:old.lon,place:old.place}:null;
+ if(!geo){$('#fErr').textContent='Finding the location…';try{geo=await geocode(loc)}catch(err){$('#fErr').textContent='Could not find that place. Try a 5-digit ZIP code, or latitude, longitude like 40.82, -96.70.';return}}
+ const f={id:old?old.id:'s'+Date.now().toString(36),name,grass:$('#fGrass').value,use:$('#fUse').value,loc,place:geo.place,lat:geo.lat,lon:geo.lon,soil:$('#fSoil').value,irrig:$('#fIrr').checked,rate:+$('#fRate').value||null,irr:old?old.irr:[]};
+ if(old){ST.sites[ST.sites.indexOf(old)]=f;if(old.lat!==f.lat||old.lon!==f.lon)LS.del('turf-wx-'+f.id)}else ST.sites.push(f);
+ ST.sites=ST.sites.filter(x=>!x.demo||ST.sites.every(y=>y.demo));ST.active=f.id;save();$('#setup').hidden=true;$('#fErr').textContent='';asOfN=null;load();scrollTo({top:0,behavior:'smooth'})};
+
+/* ---------- controls ---------- */
+$('#fsel').onchange=e=>{ST.active=e.target.value;save();asOfN=null;$('#iDate').value='';load()};
+$('#ysel').onchange=e=>{YR=+e.target.value;asOfN=YR===yOf(realToday())?realToday():d2n(YR+'-04-15');load()};
+const setAsOf=n=>{const Y0=d2n(YR+'-01-01'),Y1=d2n((YR+1)+'-01-01')-1;asOfN=clamp(n,Y0,Y1);const sl=$('#asof');sl.value=asOfN-Y0;sl.style.setProperty('--p',((asOfN-Y0)/(Y1-Y0)*100)+'%');render()};
+$('#asof').oninput=e=>setAsOf(d2n(YR+'-01-01')+ +e.target.value);
+$('#bPrev').onclick=()=>setAsOf(asOfN-7);$('#bNext').onclick=()=>setAsOf(asOfN+7);
+$('#bToday').onclick=()=>{const f=site();const y=f.demo?DY:yOf(realToday());if(YR!==y){YR=y;asOfN=null;load();return}setAsOf(f.demo?d2n(DY+'-07-14'):realToday())};
+$('#bAddI').onclick=()=>{const f=site(),d=$('#iDate').value,a=+$('#iAmt').value;if(!d||!(a>0))return;f.irr=(f.irr||[]).concat({d,a});save();render()};
+$('#iList').onclick=e=>{const b=e.target.closest('[data-rm]');if(!b)return;const[d,a]=b.dataset.rm.split('|');const f=site();const i=f.irr.findIndex(x=>x.d===d&&String(x.a)===a);if(i>=0)f.irr.splice(i,1);save();render()};
+$('#refs').innerHTML=SK.map(k=>`<li>${esc(SRC[k])}</li>`).join('');
+$('#cGP').innerHTML=cite('gp,woods');
+const ro=new ResizeObserver(()=>{if(R){renderGP();renderWater();renderGantt()}});ro.observe($('#gfig'));
+load();
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
