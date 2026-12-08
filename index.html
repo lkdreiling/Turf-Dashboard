@@ -115,6 +115,7 @@ label{font-weight:600}
 .blurb.st-done{opacity:.6}
 .blurb.st-now{background:color-mix(in oklab,var(--red) 16%,var(--bg))}
 .st-now .gname::before{content:"Now ";color:#fff;background:var(--grn);border-radius:4px;padding:0 5px;margin-right:6px;font-size:13px}
+.gantt .gname,.gantt .gdate,.blurbs{position:relative;z-index:3}.gantt .gname,.gantt .gdate,.blurbs{background:var(--bg)}
 .todayline{position:absolute;top:24px;bottom:0;width:0;border-left:2px solid var(--ink);pointer-events:none;z-index:2}
 .todayline span{position:absolute;top:-22px;left:-1px;transform:translateX(-50%);font-size:13px;font-weight:700;background:var(--bg);padding:0 4px;white-space:nowrap}
 .key{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--mut);margin-top:10px}
@@ -277,7 +278,7 @@ tr.today td{font-weight:700;background:color-mix(in oklab,var(--grn) 8%,var(--bg
     </ul>
   </details>
   <details open><summary>Sources</summary><ol class="refs" id="refs"></ol></details>
-  <p class="ft">Weather: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (CC BY 4.0). ZIP lookup: Zippopotam.us. Address lookup: OpenStreetMap Nominatim. Your sites are saved only in this browser. Turf Dashboard v0.1.0</p>
+  <p class="ft">Weather: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (CC BY 4.0). ZIP lookup: Zippopotam.us. Address lookup: OpenStreetMap Nominatim. Your sites are saved only in this browser. Turf Dashboard v0.1.1</p>
 </div></section>
 </main>
 <script>
@@ -619,7 +620,7 @@ function renderLists(){const f=site();
  if(!$('#iDate').value)$('#iDate').value=n2d(R.T)}
 
 /* ---------- loading ---------- */
-const NOFETCH='Live weather and address lookup are blocked inside the Claude preview. Open the hosted app or the downloaded index.html file in Chrome, Edge, Safari or Firefox to use live weather. Showing an estimate from typical weather for now.';
+const NOFETCH='Could not reach the weather service, so this shows an estimate from typical weather. Check the internet connection and open the site again. (Inside the Claude preview, outside lookups are blocked; open the hosted app instead.)';
 function years(f){const y=f.demo?DY:yOf(realToday());$('#ysel').innerHTML=[y,y+1].map(v=>`<option value="${v}">${v}</option>`).join('');if(YR!==y&&YR!==y+1)YR=y;$('#ysel').value=YR}
 async function load(){const f=site();$('#fsel').innerHTML=ST.sites.map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('');$('#fsel').value=f.id;years(f);
  if(f.demo){W=demoWx(f);msg('Sample sites use made-up weather so you can see how the dashboard works. Add your own site with New site.')}
@@ -640,14 +641,14 @@ function openSetup(f){editing=f?f.id:null;$('#setup').hidden=false;$('#setupH').
  $('#setup').scrollIntoView({behavior:'smooth'});$('#fName').focus({preventScroll:true})}
 $('#bNew').onclick=()=>openSetup(null);$('#bEdit').onclick=()=>openSetup(site());$('#bCancel').onclick=()=>{$('#setup').hidden=true};
 $('#bDel').onclick=()=>{const f=ST.sites.find(x=>x.id===editing);if(!f)return;if($('#bDel').textContent!=='Tap again to delete'){$('#bDel').textContent='Tap again to delete';return}
- ST.sites=ST.sites.filter(x=>x.id!==editing);LS.del('turf-wx-'+editing);if(!ST.sites.length)ST.sites=DEMO.slice();ST.active=ST.sites[0].id;save();$('#setup').hidden=true;asOfN=null;load()};
+ ST.sites=ST.sites.filter(x=>x.id!==editing);LS.del('turf-wx-'+editing);if(!ST.sites.length)ST.sites=DEMO.slice();ST.active=ST.sites[0].id;save();$('#setup').hidden=true;asOfN=null;$('#iDate').value='';load()};
 $('#ff').onsubmit=async e=>{e.preventDefault();const name=$('#fName').value.trim(),loc=$('#fLoc').value.trim();
  if(!name||!loc){$('#fErr').textContent='Add a site name and a location.';return}
  const old=ST.sites.find(x=>x.id===editing&&!x.demo);let geo=old&&old.loc===loc?{lat:old.lat,lon:old.lon,place:old.place}:null;
  if(!geo){$('#fErr').textContent='Finding the location…';try{geo=await geocode(loc)}catch(err){$('#fErr').textContent='Could not find that place. Try a 5-digit ZIP code, or latitude, longitude like 40.82, -96.70.';return}}
- const f={id:old?old.id:'s'+Date.now().toString(36),name,grass:$('#fGrass').value,use:$('#fUse').value,loc,place:geo.place,lat:geo.lat,lon:geo.lon,soil:$('#fSoil').value,irrig:$('#fIrr').checked,rate:+$('#fRate').value||null,irr:old?old.irr:[]};
+ const f={id:old?old.id:'s'+Date.now().toString(36),name,grass:$('#fGrass').value,use:$('#fUse').value,loc,place:geo.place,lat:geo.lat,lon:geo.lon,soil:$('#fSoil').value,irrig:$('#fIrr').checked,rate:+$('#fRate').value>0?clamp(+$('#fRate').value,.05,4):null,irr:old?old.irr:[]};
  if(old){ST.sites[ST.sites.indexOf(old)]=f;if(old.lat!==f.lat||old.lon!==f.lon)LS.del('turf-wx-'+f.id)}else ST.sites.push(f);
- ST.sites=ST.sites.filter(x=>!x.demo||ST.sites.every(y=>y.demo));ST.active=f.id;save();$('#setup').hidden=true;$('#fErr').textContent='';asOfN=null;load();scrollTo({top:0,behavior:'smooth'})};
+ ST.sites=ST.sites.filter(x=>!x.demo||ST.sites.every(y=>y.demo));ST.active=f.id;save();$('#setup').hidden=true;$('#fErr').textContent='';asOfN=null;$('#iDate').value='';load();scrollTo({top:0,behavior:'smooth'})};
 
 /* ---------- controls ---------- */
 $('#fsel').onchange=e=>{ST.active=e.target.value;save();asOfN=null;$('#iDate').value='';load()};
@@ -656,7 +657,7 @@ const setAsOf=n=>{const Y0=d2n(YR+'-01-01'),Y1=d2n((YR+1)+'-01-01')-1;asOfN=clam
 $('#asof').oninput=e=>setAsOf(d2n(YR+'-01-01')+ +e.target.value);
 $('#bPrev').onclick=()=>setAsOf(asOfN-7);$('#bNext').onclick=()=>setAsOf(asOfN+7);
 $('#bToday').onclick=()=>{const f=site();const y=f.demo?DY:yOf(realToday());if(YR!==y){YR=y;asOfN=null;load();return}setAsOf(f.demo?d2n(DY+'-07-14'):realToday())};
-$('#bAddI').onclick=()=>{const f=site(),d=$('#iDate').value,a=+$('#iAmt').value;if(!d||!(a>0))return;f.irr=(f.irr||[]).concat({d,a});save();render()};
+$('#bAddI').onclick=()=>{const f=site(),d=$('#iDate').value,a=+$('#iAmt').value;if(!d||!(a>0))return;if(a>4){const el=$('#iAmt');el.setCustomValidity('One entry can be up to 4 inches. Log bigger amounts as separate days.');el.reportValidity();el.oninput=()=>el.setCustomValidity('');return}f.irr=(f.irr||[]).concat({d,a});save();render()};
 $('#iList').onclick=e=>{const b=e.target.closest('[data-rm]');if(!b)return;const[d,a]=b.dataset.rm.split('|');const f=site();const i=f.irr.findIndex(x=>x.d===d&&String(x.a)===a);if(i>=0)f.irr.splice(i,1);save();render()};
 $('#refs').innerHTML=SK.map(k=>`<li>${esc(SRC[k])}</li>`).join('');
 $('#cGP').innerHTML=cite('gp,woods');

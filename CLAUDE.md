@@ -23,7 +23,7 @@ See `SOURCES.md` (methods, estimates list, references). Keep the "Estimates to c
 
 ## Versioning
 - `vMAJOR.MIDDLE.MINOR`. Version lives in `README.md` title and the footer in `index.html` ("Turf Dashboard vX.Y.Z"). Bump the `turfdash-vN` cache name in `sw.js` when `index.html` changes.
-- Current: **v0.1.0** live on `main`.
+- Current: **v0.1.0** live on `main`; **v0.1.1** (UI test fixes) in development on branch `claude/project-thread-fl8twi`.
 
 ## Git / Push Workflow
 - The owner pushes with GitHub Desktop. `main` is the deploy branch; work on version branches (`v0.1`, ...) and confirm with the owner before merging to `main`.

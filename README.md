@@ -1,4 +1,4 @@
-# ⛳ Turf Dashboard v0.1.0
+# ⛳ Turf Dashboard v0.1.1
 
 Turf Dashboard is a web app for anyone who looks after grass: home lawns, sports fields, golf fairways and putting greens. For each site it shows how fast the grass can grow right now (growth potential), how much water is left in the root zone, when to water and how much, and dated windows for the jobs that matter: crabgrass preemergence, fertilizer, seeding, aeration, growth regulators, and pest and disease watch.
 
