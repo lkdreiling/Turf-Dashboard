@@ -23,7 +23,7 @@ See `SOURCES.md` (methods, estimates list, references). Keep the "Estimates to c
 
 ## Versioning
 - `vMAJOR.MIDDLE.MINOR`. Version lives in `README.md` title and the footer in `index.html` ("Turf Dashboard vX.Y.Z"). Bump the `turfdash-vN` cache name in `sw.js` when `index.html` changes.
-- Current: **v0.2.1** live on `main`; **v0.2.2** (Saxton & Rawls soil table, same as the other two apps) in development on branch `claude/project-thread-c5ddye`. Soils must stay in step with Crop and Irrigation Dashboard.
+- Current: **v0.2.1** live on `main`; **v0.2.2** (Saxton & Rawls soil table, same as the other two apps) in development on branch `claude/project-thread-c5ddye`. Soils must stay in step with Crop and Irrigation Dashboard; "My own numbers" (`soil:'own'`, `f.tex`) uses the shared `soilOf`/`texClass`/`srWater` block (word-for-word the same in all three apps).
 - Regional pests: a `JOBS` item can carry `rg` (region keys from `RG` and/or state codes); `stateOf()` picks the state from the State menu, geocoder, place name or nearest state center. Application records live in `ST.apps` inside `turf-v1` on the `#records` page. This code is shared word-for-word with Crop Dashboard; change both together.
 
 ## Git / Push Workflow
