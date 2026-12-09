@@ -16,6 +16,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
+.texrow{display:flex;flex-wrap:wrap;gap:8px 14px}.texrow label{flex:1 1 8em}.texrow input{width:100%}
+
 /* VOICE everyday work tool for a turf manager: plain words, sure numbers, nothing to decode
    IDEA a superintendent's notebook: one page per site, how fast the grass grows, the water left, and the jobs coming up
    PICTURE the growth-potential curve through the year (this year vs normal), job windows under it, and a soil-water tank
@@ -210,6 +212,7 @@ tr.today td{font-weight:700;background:color-mix(in oklab,var(--grn) 8%,var(--bg
     <div><label for="fGrass">Grass</label><select id="fGrass"></select></div>
     <div><label for="fUse">Use</label><select id="fUse"></select></div>
     <div><label for="fSoil">Soil or root zone <span class="help">(top foot)</span></label><select id="fSoil"></select><span class="help">Not sure? Look it up on <a href="https://websoilsurvey.nrcs.usda.gov/" target="_blank" rel="noopener">Web Soil Survey</a>.</span></div>
+    <div class="full" id="texBox" hidden><div class="texrow"><label>Sand % <input id="tSa" type="number" min="0" max="100" step="1" inputmode="decimal"></label><label>Clay % <input id="tCl" type="number" min="0" max="100" step="1" inputmode="decimal"></label><label>Organic matter % <input id="tOm" type="number" min="0" max="8" step="0.1" value="2.5" inputmode="decimal"></label></div><p class="help" id="tOut"></p></div>
     <div class="full"><label for="fLoc">Location <span class="help">ZIP code, address or town, or latitude, longitude</span></label><input id="fLoc" required placeholder="68508   or   1400 R St, Lincoln NE   or   40.82, -96.70"></div>
     <div><label for="fSt">State <span class="help">(picks the pest list)</span></label><select id="fSt"></select></div>
     <div class="full chk"><input id="fIrr" type="checkbox"><label for="fIrr">This site is irrigated (show when and how much to water)</label></div>
@@ -287,7 +290,7 @@ tr.today td{font-weight:700;background:color-mix(in oklab,var(--grn) 8%,var(--bg
   <div class="cols">
     <p><b>Growth potential.</b> Growth potential (GP) is a number from 0 to 100% that says how close the day's average temperature is to the best temperature for growth: 68 °F for cool-season grasses and 88 °F for warm-season grasses, on a bell curve (Gelernter and Stowell, 2005; Woods, 2013). Above 50% the grass grows well; under 10% it is close to dormant, from cold or, for cool-season grass, from summer heat. The app shows a 7-day average so one hot or cold day does not swing it. <span id="cGP"></span></p>
     <p><b>Growing degree days.</b> Weed and growth-regulator timing uses the same growing degree day (GDD) models as Michigan State's GDDTracker: the day's average temperature minus a base of 32 °F or 50 °F, added up from February 15. Insect timing adds up GDD base 50 °F from January 1.</p>
-    <p><b>Soil water.</b> The root zone is treated as a bucket (FAO-56; Kirkham, 2023, ch. 10). Bucket size is the water held between field capacity and wilting point for your soil times a typical rooting depth for the grass and how it is mown. Each day the grass uses reference evapotranspiration (ET) times a monthly turf coefficient (about 0.8 on average for cool-season grass and 0.6 for warm-season grass, Meyer et al., 1985). Rain counts after runoff; extra water drains away. Below the stress line (40% of the bucket used for cool-season grass, 50% for warm-season, FAO-56 Table 22) the grass starts to wilt and slow down.</p>
+    <p><b>Soil water.</b> The root zone is treated as a bucket (FAO-56; Kirkham, 2023, ch. 10). Bucket size is the water held between field capacity and wilting point for your soil texture (Saxton and Rawls, 2006, Table 3) times a typical rooting depth for the grass and how it is mown. Each day the grass uses reference evapotranspiration (ET) times a monthly turf coefficient (about 0.8 on average for cool-season grass and 0.6 for warm-season grass, Meyer et al., 1985). Rain counts after runoff; extra water drains away. Below the stress line (40% of the bucket used for cool-season grass, 50% for warm-season, FAO-56 Table 22) the grass starts to wilt and slow down.</p>
     <p><b>Disease risk.</b> Dollar spot uses the Smith-Kerns model (Smith et al., 2018) from the 5-day average temperature and humidity; brown patch uses the Fidanza et al. (1996) warning index from the night low and humidity; Pythium blight uses the Nutter et al. (1983) rule. Leaf wetness is estimated as hours with humidity at 90% or more (Sentelhas et al., 2008). These need hourly humidity, so they only run on recorded and forecast days. The red bars show the usual season at your site from normal temperatures.</p>
     <p><b>Regional pests.</b> Insects like annual bluegrass weevil, mole crickets and fall armyworm are only a problem in some parts of the country. The app finds your state from the location and shows the ones that the extension guides for your region (and its neighbors) call out; a link under the red row shows the rest.</p>
     <p><b>Dates.</b> Past days use recorded weather. The next 16 days use the forecast. After that, dates come from the 10-year average for your location, so treat them as a guide that firms up as the year goes. Freeze dates are the 10-year median.</p>
@@ -307,7 +310,7 @@ tr.today td{font-weight:700;background:color-mix(in oklab,var(--grn) 8%,var(--bg
     </ul>
   </details>
   <details open><summary>Sources</summary><ol class="refs" id="refs"></ol></details>
-  <p class="ft">Weather: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (CC BY 4.0). ZIP lookup: Zippopotam.us. Address lookup: OpenStreetMap Nominatim. Your sites are saved only in this browser. Turf Dashboard v0.2.1</p>
+  <p class="ft">Weather: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (CC BY 4.0). ZIP lookup: Zippopotam.us. Address lookup: OpenStreetMap Nominatim. Your sites are saved only in this browser. Turf Dashboard v0.2.2</p>
 </div></section>
 </main>
 <script>
@@ -370,8 +373,13 @@ amsrk:'USDA Agricultural Marketing Service. Pesticide Recordkeeping Program, 7 C
 const SK=Object.keys(SRC);
 const cite=k=>k.split(',').map(x=>'['+(SK.indexOf(x)+1)+']').join('');
 
-/* soils: name, field capacity, wilting point (m3/m3), hydrologic group. FAO-56 Table 19 midpoints; clay loam from Saxton and Rawls 2006; USGA root zone is an estimate */
-const SOILS={usga:['USGA sand root zone (putting green)',.18,.05,'A'],sand:['Sand',.12,.045,'A'],lsand:['Loamy sand',.15,.065,'A'],sloam:['Sandy loam',.23,.11,'A'],loam:['Loam',.25,.12,'B'],siloam:['Silt loam',.29,.15,'B'],silt:['Silt',.32,.17,'B'],cloam:['Clay loam',.36,.22,'D'],sicl:['Silty clay loam',.335,.205,'D'],sic:['Silty clay',.36,.23,'D'],clay:['Clay',.36,.22,'D']};
+/* soils: name, field capacity, wilting point (m3/m3), hydrologic group. Saxton and Rawls 2006 Table 3 (2.5% organic matter), the same table as Irrigation Dashboard (v0.2.1 and earlier used FAO-56 Table 19 midpoints); hydrologic group from TR-55 Appendix A; USGA root zone is an estimate */
+const SOILS={usga:['USGA sand root zone (putting green)',.18,.05,'A'],sand:['Sand',.10,.05,'A'],lsand:['Loamy sand',.12,.05,'A'],sloam:['Sandy loam',.18,.08,'A'],loam:['Loam',.28,.14,'B'],siloam:['Silt loam',.31,.11,'B'],silt:['Silt',.30,.06,'B'],scl:['Sandy clay loam',.27,.17,'C'],cloam:['Clay loam',.36,.22,'D'],sicl:['Silty clay loam',.38,.22,'D'],sc:['Sandy clay',.36,.25,'D'],sic:['Silty clay',.41,.27,'D'],clay:['Clay',.42,.30,'D']};
+/* own texture (v-soil): sand, clay and organic matter % -> field capacity and wilting point by the Saxton and Rawls (2006) equations (Table 1, eq. 1 and 2), the same study as the table above; texture class by the USDA soil texture triangle, which also gives the hydrologic group and intake class */
+function texClass(sa,cl){const si=100-sa-cl;if(si+1.5*cl<15)return'sand';if(si+2*cl<30)return'lsand';if(cl>=40)return si>=40?'sic':sa>45?'sc':'clay';if(cl>=35&&sa>45)return'sc';if(cl>=27)return sa<=20?'sicl':sa<=45?'cloam':'scl';if(cl>=20&&sa>45&&si<28)return'scl';if(si>=80&&cl<12)return'silt';if(si>=50)return'siloam';if(cl>=7&&si>=28&&sa<=52)return'loam';return'sloam'}
+function srWater(sa,cl,om){const S=sa/100,C=cl/100,O=clamp(om,0,8),t15=-.024*S+.487*C+.006*O+.005*S*O-.013*C*O+.068*S*C+.031,t33=-.251*S+.195*C+.011*O+.006*S*O-.027*C*O+.452*S*C+.299;return[t33+1.283*t33*t33-.374*t33-.015,t15+.14*t15-.02]}
+const texOK=t=>!!t&&isFinite(t.sa)&&isFinite(t.cl)&&t.sa>=0&&t.cl>=0&&t.sa+t.cl<=100;
+function soilOf(x){const t=x&&x.tex;if(x&&x.soil==='own'&&texOK(t)){const b=SOILS[texClass(+t.sa,+t.cl)],w=srWater(+t.sa,+t.cl,t.om>=0&&t.om!==''&&t.om!=null?+t.om:2.5),r=b.slice();r[0]=b[0]+' (your numbers: '+Math.round(t.sa)+'% sand, '+Math.round(t.cl)+'% clay)';r[1]=w[0];r[2]=Math.min(w[1],w[0]-.01);if(/^[ABCD]$/.test(t.hg||''))r[3]=t.hg;return r}return SOILS[x&&x.soil]||SOILS.loam}
 const CNT={A:39,B:61,C:74,D:80}; /* TR-55 open space, good condition */
 const KC_COOL=[.61,.64,.75,1.04,.95,.88,.94,.86,.74,.75,.69,.60],KC_WARM=[.61,.54,.76,.72,.79,.68,.71,.71,.62,.54,.58,.55];
 
@@ -508,7 +516,7 @@ function frost0(clim){const f28={},f32={};let js=0,jc=0;for(let i=0;i<clim.tn.le
  const med=o=>{const v=Object.values(o).sort((a,b)=>a-b);return v.length>=yrs.size/2?v[Math.floor(v.length/2)]:null};return{fall:med(f28),fall32:med(f32),jan:jc?js/jc:null}}
 
 /* ---------- model ---------- */
-function run(f,Wx,T){const g=GR[f.grass],warm=!!g.warm,S=SOILS[f.soil]||SOILS.loam,N=normals(Wx.clim),fr=frost(Wx.clim);
+function run(f,Wx,T){const g=GR[f.grass],warm=!!g.warm,S=soilOf(f),N=normals(Wx.clim),fr=frost(Wx.clim);
  const Y=YR,Y0=d2n(Y+'-01-01'),Y1=d2n((Y+1)+'-01-01')-1,F15=d2n(Y+'-02-15'),lastData=Wx.demo?T+16:Infinity;
  const all=[];
  for(let n=Y0-7;n<=Y1;n++){const w=Wx.days[n],m=N[mdk(n)]||N[mdk(n-1)]||{tx:60,tn:40,p:2,et:3};let r;
@@ -822,23 +830,29 @@ async function load(){const f=site();$('#fsel').innerHTML=ST.sites.map(x=>`<opti
  $('#bToday').textContent=f.demo?'Reset':'Today';const sl=$('#asof');sl.max=Y1-Y0;sl.value=asOfN-Y0;sl.style.setProperty('--p',((asOfN-Y0)/(Y1-Y0)*100)+'%');render()}
 
 /* ---------- setup form ---------- */
-$('#fSoil').innerHTML=Object.entries(SOILS).map(([k,v])=>`<option value="${k}">${v[0]} (${((v[1]-v[2])*12).toFixed(1)} in water per ft)</option>`).join('');
+/* own soil numbers in the form */
+function texRead(){if($('#fSoil').value!=='own')return null;const a=$('#tSa').value,c=$('#tCl').value,o=$('#tOm').value;const t={sa:+a,cl:+c,om:o===''?2.5:clamp(+o,0,8)};if(a===''||c===''||!texOK(t))return{bad:1};const d=$('#texBox').dataset;if(d.hg)t.hg=d.hg;if(d.src)t.src=d.src;if(d.note)t.note=d.note;return t}
+function texUpd(){const box=$('#texBox');box.hidden=$('#fSoil').value!=='own';if(box.hidden)return;const t=texRead();let s;if(!t||t.bad)s='Enter sand and clay as % of the soil (from a lab test or Web Soil Survey). They can add up to 100% at most; silt is the rest.';else{const r=soilOf({soil:'own',tex:t});s=`Silt ${Math.round(100-t.sa-t.cl)}%, so the texture class is ${SOILS[texClass(t.sa,t.cl)][0].toLowerCase()}. With ${t.om}% organic matter it holds about ${((r[1]-r[2])*12).toFixed(2)} in of usable water per foot (field capacity ${Math.round(r[1]*100)}%, wilting point ${Math.round(r[2]*100)}%, Saxton and Rawls equations).`}$('#tOut').textContent=s+(box.dataset.note?' '+box.dataset.note:'')}
+function texFill(t){const d=$('#texBox').dataset;delete d.hg;delete d.src;delete d.note;$('#tSa').value=t&&texOK(t)?t.sa:'';$('#tCl').value=t&&texOK(t)?t.cl:'';$('#tOm').value=t&&t.om!=null?t.om:2.5;if(t&&t.hg)d.hg=t.hg;if(t&&t.src)d.src=t.src;if(t&&t.note)d.note=t.note;texUpd()}
+$('#fSoil').addEventListener('change',texUpd);['tSa','tCl'].forEach(id=>$('#'+id).addEventListener('input',()=>{const d=$('#texBox').dataset;delete d.hg;delete d.src;delete d.note;texUpd()}));$('#tOm').addEventListener('input',texUpd);
+$('#fSoil').innerHTML=Object.entries(SOILS).map(([k,v])=>`<option value="${k}">${v[0]} (${((v[1]-v[2])*12).toFixed(1)} in water per ft)</option>`).join('')+'<option value="own">My own numbers (sand and clay %)</option>';
 $('#fGrass').innerHTML=Object.entries(GR).map(([k,v])=>`<option value="${k}">${v.name} (${v.warm?'warm':'cool'}-season)</option>`).join('');
 function useInput(gk,val){const u=GR[gk].uses;$('#fUse').innerHTML=u.map(k=>`<option value="${k}">${USES[k]}</option>`).join('');$('#fUse').value=u.includes(val)?val:u[0]}
-$('#fGrass').onchange=e=>{useInput(e.target.value,$('#fUse').value);if($('#fUse').value==='green')$('#fSoil').value='usga'};
-$('#fUse').onchange=e=>{if(e.target.value==='green')$('#fSoil').value='usga'};
+$('#fGrass').onchange=e=>{useInput(e.target.value,$('#fUse').value);if($('#fUse').value==='green')$('#fSoil').value='usga';texUpd()};
+$('#fUse').onchange=e=>{if(e.target.value==='green')$('#fSoil').value='usga';texUpd()};
 function openSetup(f){editing=f?f.id:null;$('#setup').hidden=false;$('#setupH').textContent=f?'Edit '+f.name:'New site';$('#fErr').textContent='';$('#bDel').hidden=!f;
  const v=f||{name:'',grass:'kbg',use:'lawn',loc:'',soil:'siloam',irrig:true,rate:''};
- $('#fName').value=f&&f.demo?f.name.replace(' (sample)',''):v.name;$('#fGrass').value=v.grass;useInput(v.grass,v.use);$('#fSt').value=f&&!f.demo&&f.st||'';$('#fLoc').value=f&&f.demo?'':v.loc;$('#fSoil').value=v.soil;$('#fIrr').checked=!!v.irrig;$('#fRate').value=v.rate||'';
+ $('#fName').value=f&&f.demo?f.name.replace(' (sample)',''):v.name;$('#fGrass').value=v.grass;useInput(v.grass,v.use);$('#fSt').value=f&&!f.demo&&f.st||'';$('#fLoc').value=f&&f.demo?'':v.loc;$('#fSoil').value=v.soil;texFill(v.tex);$('#fIrr').checked=!!v.irrig;$('#fRate').value=v.rate||'';
  $('#setup').scrollIntoView({behavior:'smooth'});$('#fName').focus({preventScroll:true})}
 $('#bNew').onclick=()=>openSetup(null);$('#bEdit').onclick=()=>openSetup(site());$('#bCancel').onclick=()=>{$('#setup').hidden=true};
 $('#bDel').onclick=()=>{const f=ST.sites.find(x=>x.id===editing);if(!f)return;if($('#bDel').textContent!=='Tap again to delete'){$('#bDel').textContent='Tap again to delete';return}
  ST.sites=ST.sites.filter(x=>x.id!==editing);LS.del('turf-wx-'+editing);if(!ST.sites.length)ST.sites=DEMO.slice();ST.active=ST.sites[0].id;save();$('#setup').hidden=true;asOfN=null;$('#iDate').value='';load()};
 $('#ff').onsubmit=async e=>{e.preventDefault();const name=$('#fName').value.trim(),loc=$('#fLoc').value.trim();
  if(!name||!loc){$('#fErr').textContent='Add a site name and a location.';return}
+ {const tx=texRead();if(tx&&tx.bad){$('#fErr').textContent='Enter sand and clay % for your soil, or pick a texture from the list.';return}}
  const old=ST.sites.find(x=>x.id===editing&&!x.demo);let geo=old&&old.loc===loc?{lat:old.lat,lon:old.lon,place:old.place,ast:old.ast}:null;
  if(!geo){$('#fErr').textContent='Finding the location…';try{geo=await geocode(loc)}catch(err){$('#fErr').textContent='Could not find that place. Try a 5-digit ZIP code, or latitude, longitude like 40.82, -96.70.';return}}
- const f={id:old?old.id:'s'+Date.now().toString(36),name,grass:$('#fGrass').value,use:$('#fUse').value,loc,place:geo.place,lat:geo.lat,lon:geo.lon,ast:geo.ast||'',st:$('#fSt').value,soil:$('#fSoil').value,irrig:$('#fIrr').checked,rate:+$('#fRate').value>0?clamp(+$('#fRate').value,.05,4):null,irr:old?old.irr:[]};
+ const f={id:old?old.id:'s'+Date.now().toString(36),name,grass:$('#fGrass').value,use:$('#fUse').value,loc,place:geo.place,lat:geo.lat,lon:geo.lon,ast:geo.ast||'',st:$('#fSt').value,soil:$('#fSoil').value,tex:texRead(),irrig:$('#fIrr').checked,rate:+$('#fRate').value>0?clamp(+$('#fRate').value,.05,4):null,irr:old?old.irr:[]};
  if(old){ST.sites[ST.sites.indexOf(old)]=f;if(old.lat!==f.lat||old.lon!==f.lon)LS.del('turf-wx-'+f.id)}else ST.sites.push(f);
  ST.sites=ST.sites.filter(x=>!x.demo||ST.sites.every(y=>y.demo));ST.active=f.id;save();$('#setup').hidden=true;$('#fErr').textContent='';asOfN=null;$('#iDate').value='';load();scrollTo({top:0,behavior:'smooth'})};
 
