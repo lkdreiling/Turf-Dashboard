@@ -307,7 +307,7 @@ tr.today td{font-weight:700;background:color-mix(in oklab,var(--grn) 8%,var(--bg
     </ul>
   </details>
   <details open><summary>Sources</summary><ol class="refs" id="refs"></ol></details>
-  <p class="ft">Weather: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (CC BY 4.0). ZIP lookup: Zippopotam.us. Address lookup: OpenStreetMap Nominatim. Your sites are saved only in this browser. Turf Dashboard v0.2.0</p>
+  <p class="ft">Weather: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (CC BY 4.0). ZIP lookup: Zippopotam.us. Address lookup: OpenStreetMap Nominatim. Your sites are saved only in this browser. Turf Dashboard v0.2.1</p>
 </div></section>
 </main>
 <script>
@@ -588,7 +588,7 @@ function render(){const f=site();if(!f||!W)return;const T=asOfN;R=run(f,W,T);R.s
 function renderTank(){const w=R.wb.filter(x=>x.n<=R.T).pop();const t=$('#tankt');
  if(!w){$('#tfill').style.height='100%';$('#traw').style.bottom='60%';t.innerHTML='<p>The water balance starts on January 1.</p>';return}
  const p=(w.TAW-w.Dr)/w.TAW,stress=1-w.RAW/w.TAW;$('#tfill').style.height=(p*100).toFixed(1)+'%';$('#traw').style.bottom=(stress*100).toFixed(1)+'%';
- t.innerHTML=`<p class="who" style="margin:0">Soil water the grass can use</p><div class="big">${Math.round(p*100)}%</div><p><b>${IN(w.TAW-w.Dr)} in</b> of ${IN(w.TAW)} in left in the root zone (top ${(GR[site().grass].root[site().use]||8)} in of ${esc(R.S[0].toLowerCase())}).</p><p class="${w.ks<1?'warnline':''}">${w.ks<1?'Below the stress line: the grass is short of water.':'Above the stress line (dashed): no water stress.'}</p>`}
+ t.innerHTML=`<p class="who" style="margin:0">Soil water the grass can use</p><div class="big">${Math.round(p*100)}%</div><p><b>${IN(w.TAW-w.Dr)} in</b> of ${IN(w.TAW)} in left in the root zone (top ${(GR[site().grass].root[site().use]||8)} in of ${esc(R.S[0].toLowerCase())}).</p><p class="${w.Dr>w.RAW?'warnline':''}">${w.Dr>w.RAW?'Below the stress line: the grass is short of water.':'Above the stress line (dashed): no water stress.'}</p>`}
 function monthTicks(Y0,Y1,x,top,bot,H,narrow){let s='';for(let m=0;m<12;m++){const n=Math.round(Date.UTC(YR,m,1)/DAY);s+=`<line x1="${x(n)}" x2="${x(n)}" y1="${top}" y2="${bot}" stroke="var(--line)"/>`+(narrow&&m%2?'':`<text x="${x(n)+3}" y="${H-8}">${MON[m]}</text>`)}return s}
 function renderGP(){const svg=$('#gsvg'),{yr,T,Y0,Y1,warm}=R;const Wd=svg.clientWidth,H=svg.clientHeight;if(!Wd)return;const m={l:44,r:12,t:12,b:26},cw=Wd-m.l-m.r,ch=H-m.t-m.b;
  const x=n=>m.l+(n-Y0)/(Y1-Y0)*cw,y=v=>m.t+ch*(1-v);
