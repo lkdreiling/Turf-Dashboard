@@ -191,6 +191,12 @@ tr.today td{font-weight:700;background:color-mix(in oklab,var(--grn) 8%,var(--bg
 .ntab td,.ntab th{padding:6px 5px}
 .tick{position:absolute;top:0;width:3px;height:100%;background:color-mix(in oklab,var(--red) 55%,#000);border-radius:1px}
 .est{color:var(--mut);font-style:italic}
+[hidden]{display:none!important}
+#howto{border-top:1.5px solid var(--line)}
+#howto .vidwrap{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(0,1fr);gap:18px;align-items:start;margin-top:12px}
+#howto video{width:100%;aspect-ratio:16/9;background:#111;border-radius:10px}
+#howto .chap{margin:0;padding-left:1.4em;display:grid;gap:2px}#howto .chap button{min-height:32px;text-align:left}
+@media (max-width:760px){#howto .vidwrap{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -285,6 +291,12 @@ tr.today td{font-weight:700;background:color-mix(in oklab,var(--grn) 8%,var(--bg
   </div>
 </div></section>
 
+<section class="band alt" id="howto"><div class="wrap">
+  <h2>How to use this app</h2>
+  <p class="sub">A 9:15 walkthrough with captions, using the sample sites. Tap a part to jump to it.</p>
+  <div class="vidwrap"><video id="tvid" controls preload="none" playsinline poster="video/turf-training.jpg" src="video/turf-training.mp4"></video>
+  <ol class="chap" id="tchap"><li><button type="button" class="lnk" data-t="0.0">How the grass is growing today</button> <span class="help">0:00</span></li><li><button type="button" class="lnk" data-t="69.2">Look back, look ahead, plan next year</button> <span class="help">1:09</span></li><li><button type="button" class="lnk" data-t="101.5">Growth through the year</button> <span class="help">1:41</span></li><li><button type="button" class="lnk" data-t="128.5">Job windows</button> <span class="help">2:08</span></li><li><button type="button" class="lnk" data-t="177.5">Weather and disease risk</button> <span class="help">2:57</span></li><li><button type="button" class="lnk" data-t="205.7">Soil water and irrigation</button> <span class="help">3:25</span></li><li><button type="button" class="lnk" data-t="245.6">Nitrogen by month</button> <span class="help">4:05</span></li><li><button type="button" class="lnk" data-t="266.5">Other grasses and uses</button> <span class="help">4:26</span></li><li><button type="button" class="lnk" data-t="296.7">Application records</button> <span class="help">4:56</span></li><li><button type="button" class="lnk" data-t="354.8">Set up your own site</button> <span class="help">5:54</span></li><li><button type="button" class="lnk" data-t="448.5">How the numbers are made</button> <span class="help">7:28</span></li><li><button type="button" class="lnk" data-t="475.0">On your phone</button> <span class="help">7:55</span></li></ol></div>
+</div></section>
 <section class="band"><div class="wrap">
   <h2>How the numbers are made</h2>
   <div class="cols">
@@ -310,7 +322,7 @@ tr.today td{font-weight:700;background:color-mix(in oklab,var(--grn) 8%,var(--bg
     </ul>
   </details>
   <details open><summary>Sources</summary><ol class="refs" id="refs"></ol></details>
-  <p class="ft">Weather: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (CC BY 4.0). ZIP lookup: Zippopotam.us. Address lookup: OpenStreetMap Nominatim. Your sites are saved only in this browser. Turf Dashboard v0.2.2</p>
+  <p class="ft">Weather: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (CC BY 4.0). ZIP lookup: Zippopotam.us. Address lookup: OpenStreetMap Nominatim. Your sites are saved only in this browser. Turf Dashboard v0.2.3</p>
 </div></section>
 </main>
 <script>
@@ -871,6 +883,7 @@ $('#cGP').innerHTML=cite('gp,woods');
 $('#gantt').addEventListener('click',e=>{const b=e.target.closest('[data-allp]');if(!b)return;ST.allPests=b.dataset.allp==='1';save();render()});
 const ro=new ResizeObserver(()=>{if(R){renderGP();renderWater();renderGantt()}});ro.observe($('#gfig'));
 load();
+$('#tchap').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;const v=$('#tvid');v.preload='auto';const go=()=>{v.currentTime=+b.dataset.t;v.play().catch(()=>{})};if(v.readyState>=1)go();else{v.addEventListener('loadedmetadata',go,{once:true});v.load()}};
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
