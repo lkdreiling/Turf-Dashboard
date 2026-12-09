@@ -155,6 +155,31 @@ summary{cursor:pointer;font-weight:600;font-size:18px;min-height:32px}
 @media(max-width:900px){.hero,.wgrid{grid-template-columns:minmax(0,1fr)}.tankbox{grid-template-columns:90px minmax(0,1fr)}.tank{height:180px}}
 @media(max-width:600px){.grow{grid-template-columns:minmax(0,1fr) auto;gap:4px 10px}.grow .track,.grow .ribw{grid-column:1/-1;grid-row:2}.blurbs{grid-row:3}.two,.form{grid-template-columns:minmax(0,1fr)}.asof{grid-template-columns:auto minmax(0,1fr) auto}.asof label{grid-column:1;grid-row:1}.asof span{grid-column:2;grid-row:1;text-align:right}.asof .lnk{grid-column:3;grid-row:1}.asof #bPrev{grid-column:1;grid-row:2}.asof input{grid-column:2;grid-row:2}.asof #bNext{grid-column:3;grid-row:2}.seg{font-size:13px}.seg b{font-size:15px}table{font-size:13px}th,td{padding:6px 4px}.brand{width:100%}}
 @media(prefers-reduced-motion:reduce){.tank .fill{transition:none}}
+.tabs{display:flex;gap:2px}
+.tabs a{color:#fff;text-decoration:none;font-weight:600;padding:0 12px;border-radius:8px;min-height:44px;display:inline-flex;align-items:center}
+.tabs a:hover{background:rgba(255,255,255,.12)}
+.tabs a[aria-current=page]{background:rgba(255,255,255,.2);box-shadow:inset 0 -3px 0 #fff}
+.tabs a:focus-visible{outline:3px solid #fff;outline-offset:2px}
+body.onrec #fsel,body.onrec #ysel,body.onrec #bEdit,body.onrec #bNew{display:none}
+.pair{display:flex;gap:6px}.pair input{flex:1 1 5em;width:5em}.pair select{flex:1 1 10em}.pair .unit{align-self:center;color:var(--mut);padding-left:4px}
+.recbar{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin:28px 0 6px;padding-top:18px;border-top:1.5px solid var(--line)}
+.recbar>div{display:grid;gap:4px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(17em,1fr));gap:12px;margin:8px 0 18px}
+.card{border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--bg);display:grid;gap:4px;align-content:start}
+.card.editing{border-color:var(--h2o);box-shadow:0 0 0 2px var(--h2o)}
+.card .ch{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.card .cp{font-weight:600;font-size:17px;line-height:1.3}
+.card .dl{font-size:14px;margin-top:4px}
+.card .dd,.card dd{white-space:normal}
+.tag{font-size:13px;border-radius:4px;padding:0 6px;background:var(--card);color:var(--mut);font-weight:600;white-space:nowrap}
+.card .acts{display:flex;flex-wrap:wrap;gap:2px 8px;margin-top:4px}
+.lnk.del{color:var(--red)}
+.ponly{display:none}
+.regnote{grid-column:1/-1;font-size:14px;color:var(--mut);position:relative;z-index:3;background:var(--card)}
+.regnote .lnk{min-height:32px;font-size:14px}
+.blurb.away{border-left-style:dashed}
+.nowlink{margin:10px 0 0;font-size:15px}
+@media print{.bar,.asofbar,#msg,#setup,#af,.recbar,#rCount,#rList,#recs details,#recs>.wrap>h2,#recs>.wrap>.sub{display:none!important}body.onrec main{display:none!important}.ponly{display:block!important}#recs{padding:0}#rTable table{font-size:10px}#rTable th,#rTable td{white-space:normal;padding:3px 4px;border:1px solid #999;text-align:left;font-size:10px}}
 
 .gfig{position:relative;height:260px;margin-top:10px}
 .gfig>svg{position:absolute;inset:0;width:100%;height:100%}
@@ -169,6 +194,7 @@ tr.today td{font-weight:700;background:color-mix(in oklab,var(--grn) 8%,var(--bg
 <body>
 <header class="bar"><div class="wrap">
   <div class="brand">Turf Dashboard</div>
+  <nav class="tabs" aria-label="Pages"><a href="#" id="tDash" aria-current="page">Dashboard</a><a href="#records" id="tRec">Records</a></nav>
   <select id="fsel" aria-label="Choose a site"></select>
   <select id="ysel" aria-label="Choose a year"></select>
   <button id="bEdit" type="button">Edit site</button>
@@ -185,12 +211,14 @@ tr.today td{font-weight:700;background:color-mix(in oklab,var(--grn) 8%,var(--bg
     <div><label for="fUse">Use</label><select id="fUse"></select></div>
     <div><label for="fSoil">Soil or root zone <span class="help">(top foot)</span></label><select id="fSoil"></select><span class="help">Not sure? Look it up on <a href="https://websoilsurvey.nrcs.usda.gov/" target="_blank" rel="noopener">Web Soil Survey</a>.</span></div>
     <div class="full"><label for="fLoc">Location <span class="help">ZIP code, address or town, or latitude, longitude</span></label><input id="fLoc" required placeholder="68508   or   1400 R St, Lincoln NE   or   40.82, -96.70"></div>
+    <div><label for="fSt">State <span class="help">(picks the pest list)</span></label><select id="fSt"></select></div>
     <div class="full chk"><input id="fIrr" type="checkbox"><label for="fIrr">This site is irrigated (show when and how much to water)</label></div>
     <div><label for="fRate">Sprinkler rate, inches per hour <span class="help">(optional, gives run minutes)</span></label><input id="fRate" type="number" min="0.05" max="4" step="0.05" placeholder="e.g. 0.5"><span class="help">Spray heads are often 1 to 2 in/hr, rotors 0.4 to 0.8. A tuna-can test gives yours.</span></div>
     <div class="full row"><button type="submit">Save site</button><button type="button" class="sec" id="bCancel">Cancel</button><button type="button" class="danger" id="bDel">Delete site</button><span id="fErr" class="warnline"></span></div>
   </form>
 </div></section>
 
+<section class="band" id="recs" hidden></section>
 <div class="asofbar"><div class="wrap asof"><label for="asof">Viewing</label><button type="button" class="stp" id="bPrev" aria-label="Back one week">&lsaquo;</button><input type="range" id="asof" min="0" max="1" step="1" value="0" aria-describedby="asofL"><button type="button" class="stp" id="bNext" aria-label="Forward one week">&rsaquo;</button><span id="asofL"></span><button type="button" class="lnk" id="bToday">Today</button></div></div>
 <main>
 <section class="band"><div class="wrap">
@@ -261,6 +289,7 @@ tr.today td{font-weight:700;background:color-mix(in oklab,var(--grn) 8%,var(--bg
     <p><b>Growing degree days.</b> Weed and growth-regulator timing uses the same growing degree day (GDD) models as Michigan State's GDDTracker: the day's average temperature minus a base of 32 °F or 50 °F, added up from February 15. Insect timing adds up GDD base 50 °F from January 1.</p>
     <p><b>Soil water.</b> The root zone is treated as a bucket (FAO-56; Kirkham, 2023, ch. 10). Bucket size is the water held between field capacity and wilting point for your soil times a typical rooting depth for the grass and how it is mown. Each day the grass uses reference evapotranspiration (ET) times a monthly turf coefficient (about 0.8 on average for cool-season grass and 0.6 for warm-season grass, Meyer et al., 1985). Rain counts after runoff; extra water drains away. Below the stress line (40% of the bucket used for cool-season grass, 50% for warm-season, FAO-56 Table 22) the grass starts to wilt and slow down.</p>
     <p><b>Disease risk.</b> Dollar spot uses the Smith-Kerns model (Smith et al., 2018) from the 5-day average temperature and humidity; brown patch uses the Fidanza et al. (1996) warning index from the night low and humidity; Pythium blight uses the Nutter et al. (1983) rule. Leaf wetness is estimated as hours with humidity at 90% or more (Sentelhas et al., 2008). These need hourly humidity, so they only run on recorded and forecast days. The red bars show the usual season at your site from normal temperatures.</p>
+    <p><b>Regional pests.</b> Insects like annual bluegrass weevil, mole crickets and fall armyworm are only a problem in some parts of the country. The app finds your state from the location and shows the ones that the extension guides for your region (and its neighbors) call out; a link under the red row shows the rest.</p>
     <p><b>Dates.</b> Past days use recorded weather. The next 16 days use the forecast. After that, dates come from the 10-year average for your location, so treat them as a guide that firms up as the year goes. Freeze dates are the 10-year median.</p>
     <p><b>Products.</b> Herbicide, fungicide, insecticide and growth-regulator timing on your product label always wins over the windows here. Check your state's turf guide for local rates and thresholds.</p>
   </div>
@@ -278,7 +307,7 @@ tr.today td{font-weight:700;background:color-mix(in oklab,var(--grn) 8%,var(--bg
     </ul>
   </details>
   <details open><summary>Sources</summary><ol class="refs" id="refs"></ol></details>
-  <p class="ft">Weather: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (CC BY 4.0). ZIP lookup: Zippopotam.us. Address lookup: OpenStreetMap Nominatim. Your sites are saved only in this browser. Turf Dashboard v0.1.1</p>
+  <p class="ft">Weather: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (CC BY 4.0). ZIP lookup: Zippopotam.us. Address lookup: OpenStreetMap Nominatim. Your sites are saved only in this browser. Turf Dashboard v0.2.0</p>
 </div></section>
 </main>
 <script>
@@ -333,7 +362,10 @@ turg:'Turgeon, A.J. (2012). Turfgrass Management, 9th ed. Pearson (mowing height
 tr55:'USDA Soil Conservation Service (1986). Urban Hydrology for Small Watersheds, TR-55 (curve numbers for open space in good condition; hydrologic soil group by texture, Appendix A).',
 sax:'Saxton, K.E., Rawls, W.J. (2006). Soil water characteristic estimates by texture and organic matter for hydrologic solutions. Soil Science Society of America Journal 70:1569-1578.',
 usga:'USGA Green Section (2018). USGA Recommendations for a Method of Putting Green Construction (capillary porosity 15 to 25%).',
-om:'Open-Meteo: ERA5 reanalysis (Hersbach et al., 2020, Quarterly Journal of the Royal Meteorological Society 146:1999-2049) for past weather, weather-model forecasts for 16 days, hourly humidity, and FAO-56 Penman-Monteith reference evapotranspiration.'
+om:'Open-Meteo: ERA5 reanalysis (Hersbach et al., 2020, Quarterly Journal of the Royal Meteorological Society 146:1999-2049) for past weather, weather-model forecasts for 16 days, hourly humidity, and FAO-56 Penman-Monteith reference evapotranspiration.',
+abw:'McGraw, B. (2025). Annual Bluegrass Weevil. Penn State Extension (range from western North Carolina to Prince Edward Island and west to Ohio, with new finds farther west; adulticide when forsythia is half gold, half green; larvicide as larvae enter the soil).',
+molec:'Brandenburg, R., Billeisen, T. (2022). Mole Crickets in Turf. NC State TurfFiles (tawny and southern mole crickets on the Coastal Plain; treat while crickets are under 1/2 inch, June to early July).',
+amsrk:'USDA Agricultural Marketing Service. Pesticide Recordkeeping Program, 7 CFR Part 110 (restricted-use pesticide records for private applicators: within 14 days, kept 2 years).'
 };
 const SK=Object.keys(SRC);
 const cite=k=>k.split(',').map(x=>'['+(SK.indexOf(x)+1)+']').join('');
@@ -409,9 +441,14 @@ const JOBS=[
  why:'Preventive products go on before Japanese beetle and chafer eggs hatch (beetles fly near 1,000 GDD base 50 °F); chlorantraniliprole can go on in spring. The second bar is curative timing for small grubs (estimate): treat only at about 6 to 10 grubs per square foot.'},
 {name:'Chinch bugs',kind:'pest',src:'pot',on:f=>has(f,'kbg','prg','zoy','buff'),segs:X=>{const s=X.span(r=>r.t7>=75);return s?[s]:[]},
  why:'Scout sunny, dry spots and along pavement in hot weather (7-day average 75 °F or more; estimate). Damage looks like drought that water does not fix.'},
-{name:'Fall armyworm',kind:'pest',src:'pot',on:f=>has(f,'berm','zoy'),segs:X=>{const a=Math.max(X.Y0+196,X.up(75)||0);return[[a,X.fr32||X.Y1]]},
+{name:'Fall armyworm',kind:'pest',src:'pot',rg:'sp,ms,se,cp',on:f=>has(f,'berm','zoy'),segs:X=>{const a=Math.max(X.Y0+196,X.up(75)||0);return[[a,X.fr32||X.Y1]]},
  why:'Scout for caterpillars and fast-spreading brown areas from midsummer until frost, especially in the South after moths blow in (estimate).'}
 ];
+JOBS.push(
+{name:'Annual bluegrass weevil',kind:'pest',src:'abw',rg:'ne,OH,VA,NC',on:f=>golf(f)&&has(f,'bent'),segs:X=>[[X.g('g50',50),X.g('g50',150)],[X.g('g50',350),X.g('g50',550)]],
+ why:'Adults walk from wooded edges onto short-cut Poa annua and bentgrass in spring. Spray adults when forsythia is half gold, half green; larvicides go on as larvae enter the soil (second bar). Dates here are a degree-day estimate, so trust the forsythia.'},
+{name:'Mole crickets',kind:'pest',src:'molec',rg:'se,LA,MS,TX',on:f=>has(f,'berm','zoy'),segs:X=>[[X.Y0+151,X.Y0+196]],
+ why:'Tawny and southern mole crickets tunnel through bermudagrass and zoysiagrass on the Coastal Plain. Treat young nymphs while they are under half an inch long, usually June to early July; a soapy-water flush shows whether they are there.'});
 const KC={weed:'var(--grn)',n:'var(--soil)',cult:'var(--mutbar)',pest:'var(--red)',pgr:'var(--gold)',water:'var(--h2o)'};
 
 /* ---------- storage ---------- */
@@ -455,10 +492,10 @@ async function fetchWx(f){const T=realToday(),Y0=d2n(yOf(T)+'-01-01'),q=`latitud
 const wkey=f=>f.lat.toFixed(3)+','+f.lon.toFixed(3);
 
 async function geocode(t){t=t.trim();let m=t.match(/^(-?\d+(?:\.\d+)?)\s*[, ]\s*(-?\d+(?:\.\d+)?)$/);
- if(m)return{lat:+m[1],lon:+m[2],place:(+m[1]).toFixed(3)+', '+(+m[2]).toFixed(3)};
- m=t.match(/^\d{5}$/);if(m){const j=await getJSON('https://api.zippopotam.us/us/'+t);const p=j.places[0];return{lat:+p.latitude,lon:+p.longitude,place:p['place name']+', '+p['state abbreviation']+' '+t}}
- try{const j=await getJSON('https://nominatim.openstreetmap.org/search?format=json&limit=1&q='+encodeURIComponent(t));if(j[0])return{lat:+j[0].lat,lon:+j[0].lon,place:j[0].display_name.split(',').slice(0,3).join(',')}}catch(e){}
- const j=await getJSON('https://geocoding-api.open-meteo.com/v1/search?count=1&name='+encodeURIComponent(t.split(',')[0]));if(j.results&&j.results[0]){const r=j.results[0];return{lat:r.latitude,lon:r.longitude,place:r.name+', '+(r.admin1||r.country||'')}}
+ if(m)return{lat:+m[1],lon:+m[2],place:(+m[1]).toFixed(3)+', '+(+m[2]).toFixed(3),ast:''};
+ m=t.match(/^\d{5}$/);if(m){const j=await getJSON('https://api.zippopotam.us/us/'+t);const p=j.places[0];return{lat:+p.latitude,lon:+p.longitude,place:p['place name']+', '+p['state abbreviation']+' '+t,ast:p['state abbreviation']}}
+ try{const j=await getJSON('https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&limit=1&q='+encodeURIComponent(t));if(j[0]){const a=j[0].address||{},c=String(a['ISO3166-2-lvl4']||'').replace('US-','');return{lat:+j[0].lat,lon:+j[0].lon,place:j[0].display_name.split(',').slice(0,3).join(','),ast:STN[c]?c:''}}}catch(e){}
+ const j=await getJSON('https://geocoding-api.open-meteo.com/v1/search?count=1&name='+encodeURIComponent(t.split(',')[0]));if(j.results&&j.results[0]){const r=j.results[0];return{lat:r.latitude,lon:r.longitude,place:r.name+', '+(r.admin1||r.country||''),ast:Object.keys(STN).find(k=>STN[k]===r.admin1)||''}}
  throw new Error('not found')}
 
 /* ---------- climate normals ---------- */
@@ -501,7 +538,7 @@ function run(f,Wx,T){const g=GR[f.grass],warm=!!g.warm,S=SOILS[f.soil]||SOILS.lo
  const stOf=segs=>segs.every(s=>s.B.n<T)?'done':segs.some(s=>s.A.n<=T&&s.B.n>=T)?'now':segs.some(s=>s.A.n>T)?'next':'done';
  const mk=(segs)=>segs.filter(s=>s[0]!=null&&s[1]!=null&&s[1]>=s[0]).map(([a,b])=>({A:{n:a,src:srcAt(a)},B:{n:b,src:srcAt(b)}}));
  const acts=[];
- JOBS.forEach(j=>{if(!j.on(f))return;const segs=mk(j.segs(X));if(!segs.length)return;acts.push({name:j.name,kind:j.kind,why:j.why,src:j.src,segs,st:stOf(segs),A:segs[0].A})});
+ JOBS.forEach(j=>{if(!j.on(f))return;const segs=mk(j.segs(X));if(!segs.length)return;acts.push({name:j.name,kind:j.kind,why:j.why,src:j.src,rg:j.rg||'',segs,st:stOf(segs),A:segs[0].A})});
  g.risk.forEach(k=>{const Rk=RISK[k],sp=X.span(Rk.season),segs=sp?mk([sp]):[];const hiDays=yr.filter(r=>r.src!=='n'&&r.rh!=null&&Rk.hi(r)).map(r=>r.n);
   const soon=hiDays.filter(n=>n>=T-2&&n<=T+7);let st=segs.length?stOf(segs):'next';if(soon.length)st='now';
   acts.push({name:Rk.name+' risk',kind:'pest',why:Rk.why,src:Rk.src,segs,st,A:segs[0]?segs[0].A:{n:Y1,src:'n'},risk:k,hiDays,soon,rare:!segs.length})});
@@ -529,7 +566,7 @@ function gpWord(r,warm){const gp=r.gp7,t=r.t7;
  return a+b}
 function mowText(f,r){const g=GR[f.grass],h=g.mow[f.use]||g.mow[g.uses[0]],gp=r.gp7,hs=h.map(x=>x<1?x.toFixed(3).replace(/0+$/,'').replace(/\.$/,''):x).join(' to ')+' in';
  const fq=f.use==='green'?(gp>=.1?'daily or nearly so':'only as needed'):gp>=.7?'2 to 3 times a week':gp>=.4?'every 5 to 7 days':gp>=.1?'every 10 to 14 days, as needed':'not needed now';return[hs,fq]}
-function render(){const f=site();if(!f||!W)return;const T=asOfN;R=run(f,W,T);const{g,yr,acts,warm,Y0,Y1,fr28,fr32,rAt}=R;const r=rAt(T),rT=realToday();
+function render(){const f=site();if(!f||!W)return;const T=asOfN;R=run(f,W,T);R.st=stateOf(f);R.hid=R.acts.filter(x=>x.kind==='pest'&&!inReg(x.rg,R.st));R.hid.forEach(x=>x.away=1);if(!ST.allPests)R.acts=R.acts.filter(x=>!x.away);const{g,yr,acts,warm,Y0,Y1,fr28,fr32,rAt}=R;const r=rAt(T),rT=realToday();
  $('#who').textContent=f.name+' · '+g.name+' · '+USES[f.use].toLowerCase()+' · '+(f.place||f.loc);
  $('#gpBig').textContent=pct(r.gp7);$('#stname').textContent=gpWord(r,warm)+'. Today '+Math.round(r.tm)+' °F average (best for '+(warm?'warm':'cool')+'-season grass: '+(warm?88:68)+' °F).';
  const [mh,mf]=mowText(f,r),diff=r.g32f-r.n32;
@@ -544,7 +581,7 @@ function render(){const f=site();if(!f||!W)return;const T=asOfN;R=run(f,W,T);con
  const seg=x=>x.segs.find(s=>s.B.n>=T)||x.segs[x.segs.length-1];
  const warn=acts.filter(x=>x.risk&&x.soon.length).map(x=>`${RISK[x.risk].name}: high risk ${x.soon.slice(0,4).map(n=>fmt(n)+(n>T?'':n<T?' (past)':' (today)')).join(', ')}${x.soon.length>4?' and more':''}. ${RISK[x.risk].why.split('. ')[1]||''}`);
  if(warm&&fr32&&T<fr32&&T>=fr32-10)warn.push('First frost is typically about '+fmt(fr32)+'. Warm-season grass will go dormant soon.');
- $('#nowbox').innerHTML=`<h3>${(f.demo||T===rT)?'Jobs now and in the next 10 days':'Jobs around '+fmt(T)+' and the 10 days after'}</h3><ul>${soon.length?soon.map(x=>{const s=seg(x);return`<li><b>${esc(x.name)}</b> <span style="white-space:nowrap">${fmt(s.A.n)} to ${fmt(s.B.n)}</span><small>${esc(x.why)}</small></li>`}).join(''):`<li>Nothing due right now.${nextA?' Next up: <b>'+esc(nextA.name)+'</b> around '+dWord((nextA.segs.find(s=>s.A.n>T)||nextA.segs[0]).A,1)+'.':YR===yOf(realToday())&&!f.demo?' To plan next season, pick '+(YR+1)+' in the year menu at the top.':''}</li>`}${warn.map(t=>`<li class="warnline">${esc(t)}</li>`).join('')}</ul>`;
+ $('#nowbox').innerHTML=`<h3>${(f.demo||T===rT)?'Jobs now and in the next 10 days':'Jobs around '+fmt(T)+' and the 10 days after'}</h3><ul>${soon.length?soon.map(x=>{const s=seg(x);return`<li><b>${esc(x.name)}</b> <span style="white-space:nowrap">${fmt(s.A.n)} to ${fmt(s.B.n)}</span><small>${esc(x.why)}</small></li>`}).join(''):`<li>Nothing due right now.${nextA?' Next up: <b>'+esc(nextA.name)+'</b> around '+dWord((nextA.segs.find(s=>s.A.n>T)||nextA.segs[0]).A,1)+'.':YR===yOf(realToday())&&!f.demo?' To plan next season, pick '+(YR+1)+' in the year menu at the top.':''}</li>`}${warn.map(t=>`<li class="warnline">${esc(t)}</li>`).join('')}${recNotes(f,Y0).map(x=>`<li class="warnline">${esc(x.t)}</li>`).join('')}</ul><p class="nowlink"><a href="#records">Log a spray or fertilizer application</a></p>`;
  renderTank();renderGP();renderGantt();renderRisk();renderWater();renderSide();renderN();renderLists();
  {const st=f.demo?'sample weather':T===rT?'today':T<rT?'recorded weather':T<=rT+16?'forecast':'projected, normal weather';$('#asofL').innerHTML=esc(fmtY(T))+'<small>'+esc(st)+'</small>'}
 }
@@ -561,6 +598,9 @@ function renderGP(){const svg=$('#gsvg'),{yr,T,Y0,Y1,warm}=R;const Wd=svg.client
  svg.innerHTML=`<rect x="${m.l}" y="${y(1)}" width="${cw}" height="${y(.5)-y(1)}" fill="color-mix(in oklab,var(--grn) 12%,transparent)"/>${gr}${monthTicks(Y0,Y1,x,m.t,H-m.b,H,Wd<520)}<path d="${pth(yr,'ngp7')}" fill="none" stroke="var(--mutbar)" stroke-width="2" stroke-dasharray="6 4"/>${act.length?`<path d="${pth(act,'gp7')}" fill="none" stroke="var(--grn)" stroke-width="3"/>`:''}<line x1="${fx}" x2="${fx}" y1="${m.t}" y2="${H-m.b}" stroke="var(--ink)" stroke-width="2"/><text x="${fx+(fx>Wd-120?-6:6)}" y="${m.t+14}" text-anchor="${fx>Wd-120?'end':'start'}" style="fill:var(--ink);font-weight:600">${fmt(T)}</text>`;
  const pk=yr.reduce((a,r)=>r.ngp7>a.ngp7?r:a,yr[0]);
  $('#gSub').textContent=warm?`Warm-season grass grows best in the heat of summer; here growth potential normally peaks near ${pct(pk.ngp7)} around ${fmt(pk.n)}.`:`Cool-season grass grows best in spring and fall. Where summers are hot the curve dips in July and August: that is summer stress, not a lack of water. Normal peak here: ${pct(pk.ngp7)} around ${fmt(pk.n)}.`}
+function regNote(){const st=R.st,rk=st&&regOf(st),h=R.hid.length;
+ const b=h?(ST.allPests?` Showing pests from other regions too (dashed notes). <button type="button" class="lnk" data-allp="0">Show only ${esc(rk?RG[rk].name:'my area')}</button>`:` ${h} more for other regions ${h===1?'is':'are'} hidden. <button type="button" class="lnk" data-allp="1">Show them</button>`):'';
+ return`<div class="regnote">${rk?`Regional pests picked for the ${esc(RG[rk].name)}, from ${esc(RG[rk].ext)} guides and their neighbors.`:st?`No regional list for ${esc(STN[st])} yet, so every pest is shown.`:'No state found for this site, so every pest is shown. Pick one with Edit site.'}${b} Wrong state? Change it with Edit site.</div>`}
 function renderGantt(){const{Y0,Y1,acts,T,yr}=R;const P=n=>clamp((n-Y0)/(Y1-Y0+1)*100,0,100);
  let ms='';for(let mm=0;mm<12;mm++){const n=Math.round(Date.UTC(YR,mm,1)/DAY);ms+=`<i style="left:${P(n)}%">${MON[mm]}</i>`}
  const stops=[];for(let i=0;i<yr.length;i+=7){const r=yr[i],v=Math.round((r.src==='n'?r.ngp7:r.gp7)*100);stops.push(`color-mix(in oklab,var(--grn) ${v}%,var(--bg)) ${(i/yr.length*100).toFixed(1)}%`)}
@@ -579,7 +619,7 @@ function renderGantt(){const{Y0,Y1,acts,T,yr}=R;const P=n=>clamp((n-Y0)/(Y1-Y0+1
   return bars(x,top,k+1)+(x.hiDays||[]).map(n=>`<div class="tick" style="left:${P(n)}%;top:${top}px;height:14px" title="${esc(x.name+': high, '+fmt(n))}"></div>`).join('')}).join('');
  const nOpen=pa.filter(x=>x.st==='now').length,nNext=pa.filter(x=>x.st==='next').length;
  const rw=x=>{if(!x.risk)return'';const h=x.hiDays.filter(n=>n<=T+16);return h.length?` High-risk days so far: ${h.length}${x.soon.length?', next: '+x.soon.filter(n=>n>=T).slice(0,3).map(fmt).join(', '):''}.`:x.rare?' Normal temperatures here rarely favor it.':''};
- const prow=pa.length?`<div class="grow pests"><div class="gname">Pests and disease<small>${pa.length} to watch for ${esc(R.g.name.toLowerCase())}. Numbers match the notes below.</small></div><div class="track" style="height:${6+Math.max(1,lanes.length)*17}px">${pb}</div><div class="gdate">${nOpen?nOpen+' open now':nNext?nNext+' still ahead':'all done'}<em>${pa.length} items</em></div><div class="blurbs">${pa.map((x,k)=>`<div class="blurb st-${x.st}"><b>${k+1}. ${esc(x.name)}</b><span class="when">${x.segs.length?segDate(x)+(stW(x)?', '+stW(x):''):'no usual season here'}</span>${esc(x.why+rw(x))} ${cite(x.src)}</div>`).join('')}</div></div>`:'';
+ const prow=pa.length?`<div class="grow pests"><div class="gname">Pests and disease<small>${pa.length} to watch for ${esc(R.g.name.toLowerCase())} in ${esc(regWords(R.st))}. Numbers match the notes below.</small></div><div class="track" style="height:${6+Math.max(1,lanes.length)*17}px">${pb}</div><div class="gdate">${nOpen?nOpen+' open now':nNext?nNext+' still ahead':'all done'}<em>${pa.length} items</em></div><div class="blurbs">${pa.map((x,k)=>`<div class="blurb st-${x.st}${x.away?' away':''}"><b>${k+1}. ${esc(x.name)}</b><span class="when">${x.segs.length?segDate(x)+(stW(x)?', '+stW(x):''):'no usual season here'}${x.away?' · other regions':''}</span>${esc(x.why+rw(x))} ${cite(x.src)}</div>`).join('')}</div>${regNote()}</div>`:'';
  const oa=acts.filter(x=>x.kind!=='pest'),at=pa.length?oa.findIndex(x=>x.A.n>pa[0].A.n):-1;
  const rows=oa.map((x,i)=>(i===at?prow:'')+one(x)).join('')+(at<0?prow:'');
  const gt=$('#gantt');gt.innerHTML=head+rows+today;
@@ -619,6 +659,158 @@ function renderLists(){const f=site();
  $('#iList').innerHTML=(f.irr||[]).slice().sort((a,b)=>a.d<b.d?-1:1).map(e=>`<li><span>${fmtY(d2n(e.d))}: <b>${(+e.a).toFixed(2)} in</b></span><button type="button" class="lnk" data-rm="${esc(e.d)}|${e.a}">Remove</button></li>`).join('')||'<li><span class="help">No irrigation logged yet.</span></li>';
  if(!$('#iDate').value)$('#iDate').value=n2d(R.T)}
 
+/* ---------- region: the state comes from the location and picks the extension region for the pest list ---------- */
+const STN={AL:'Alabama',AK:'Alaska',AZ:'Arizona',AR:'Arkansas',CA:'California',CO:'Colorado',CT:'Connecticut',DE:'Delaware',DC:'District of Columbia',FL:'Florida',GA:'Georgia',HI:'Hawaii',ID:'Idaho',IL:'Illinois',IN:'Indiana',IA:'Iowa',KS:'Kansas',KY:'Kentucky',LA:'Louisiana',ME:'Maine',MD:'Maryland',MA:'Massachusetts',MI:'Michigan',MN:'Minnesota',MS:'Mississippi',MO:'Missouri',MT:'Montana',NE:'Nebraska',NV:'Nevada',NH:'New Hampshire',NJ:'New Jersey',NM:'New Mexico',NY:'New York',NC:'North Carolina',ND:'North Dakota',OH:'Ohio',OK:'Oklahoma',OR:'Oregon',PA:'Pennsylvania',RI:'Rhode Island',SC:'South Carolina',SD:'South Dakota',TN:'Tennessee',TX:'Texas',UT:'Utah',VT:'Vermont',VA:'Virginia',WA:'Washington',WV:'West Virginia',WI:'Wisconsin',WY:'Wyoming'};
+/* extension regions: states whose land-grant guides share most of the same pests */
+const RG={
+cb:{name:'Corn Belt',st:'IA IL IN OH MO MN WI MI',ext:'Iowa State, Illinois, Purdue, Ohio State, Missouri, Minnesota, Wisconsin and Michigan State'},
+np:{name:'Northern Plains',st:'ND SD MT WY',ext:'NDSU, South Dakota State, Montana State and Wyoming'},
+cp:{name:'Central Plains',st:'NE KS CO',ext:'Nebraska, K-State and Colorado State'},
+sp:{name:'Southern Plains',st:'OK TX NM',ext:'Oklahoma State, Texas A&M and New Mexico State'},
+ms:{name:'Mid-South',st:'AR LA MS TN KY',ext:'Arkansas, LSU, Mississippi State, Tennessee and Kentucky'},
+se:{name:'Southeast',st:'AL GA FL SC NC VA',ext:'Auburn, Georgia, Florida, Clemson, NC State and Virginia Tech'},
+ne:{name:'Northeast',st:'PA NY NJ MD DE WV DC CT RI MA VT NH ME',ext:'Penn State, Cornell, Rutgers, Maryland and UMass'},
+nw:{name:'Pacific Northwest',st:'WA OR ID',ext:'Washington State, Oregon State and Idaho'},
+w:{name:'Far West',st:'CA NV UT AZ',ext:'UC IPM, Utah State, Nevada and Arizona'}};
+const regOf=st=>Object.keys(RG).find(k=>RG[k].st.split(' ').includes(st))||null;
+/* rough state centers, used only when the location is typed as latitude, longitude */
+const STC='AL 32.8 -86.8,AK 64 -150,AZ 34.2 -111.7,AR 34.9 -92.4,CA 37.2 -119.5,CO 39 -105.5,CT 41.6 -72.7,DE 39 -75.5,FL 28.6 -82.4,GA 32.7 -83.4,HI 20.8 -156.3,ID 44.4 -114.6,IL 40 -89.2,IN 39.9 -86.3,IA 42.1 -93.5,KS 38.5 -98.4,KY 37.5 -85.3,LA 31.1 -92,ME 45.4 -69.2,MD 39 -76.8,MA 42.3 -71.8,MI 44.3 -85.4,MN 46.3 -94.3,MS 32.7 -89.7,MO 38.4 -92.5,MT 47 -109.6,NE 41.5 -99.8,NV 39.3 -116.6,NH 43.7 -71.6,NJ 40.2 -74.7,NM 34.4 -106.1,NY 42.9 -75.5,NC 35.6 -79.4,ND 47.5 -100.5,OH 40.3 -82.8,OK 35.6 -97.5,OR 43.9 -120.6,PA 40.9 -77.8,RI 41.7 -71.5,SC 33.9 -80.9,SD 44.4 -100.2,TN 35.9 -86.4,TX 31.5 -99.3,UT 39.3 -111.7,VT 44.1 -72.7,VA 37.5 -78.9,WA 47.4 -120.5,WV 38.6 -80.6,WI 44.6 -89.9,WY 43 -107.5'.split(',').map(x=>{const[s,a,b]=x.split(' ');return[s,+a,+b]});
+function nearSt(lat,lon){if(!(lat>18&&lat<72&&lon>-170&&lon<-64))return null;let best=null,bd=1e9;STC.forEach(([s,a,b])=>{const d=(lat-a)**2+((lon-b)*Math.cos(lat*Math.PI/180))**2;if(d<bd){bd=d;best=s}});return bd<30?best:null}
+/* state of a field or site: the one picked in the form, else read from the place name, else the nearest state center */
+function stateOf(f){if(f.st&&STN[f.st])return f.st;if(f.ast&&STN[f.ast])return f.ast;
+ for(const p of [String(f.place||''),String(f.loc||'')]){const m=p.match(/\b([A-Z]{2})\b(?=\s+\d{5}|\s*$|,)/g);if(m)for(const x of m.reverse())if(STN[x])return x;
+  const low=p.toLowerCase();let hit=null,he=-1;for(const k in STN){const n=STN[k].toLowerCase(),i=low.lastIndexOf(n);if(i<0)continue;const e=i+n.length;if(e>he||e===he&&n.length>STN[hit].length){hit=k;he=e}}if(hit)return hit}
+ return f.lat!=null?nearSt(f.lat,f.lon):null}
+/* rg is a comma list of region keys (lower case) and state codes (upper case); empty means everywhere */
+const inReg=(rg,st)=>!rg||!st||!regOf(st)&&!rg.split(',').includes(st)?true:rg.split(',').some(k=>k===st||k===regOf(st));
+const regWords=st=>st?STN[st]+(regOf(st)?' ('+RG[regOf(st)].name+')':''):'your area';
+const stOptions=()=>'<option value="">Find it from the location</option>'+Object.keys(STN).sort((a,b)=>STN[a]<STN[b]?-1:1).map(k=>`<option value="${k}">${STN[k]}</option>`).join('');
+const AC={word:'site',Word:'Site',list:()=>ST.sites,cur:()=>site(),crop:x=>GR[x.grass]?GR[x.grass].name+', '+(USES[x.use]||'').toLowerCase():'',cropCol:'Grass and use',file:'turf-dashboard',phi:false,sqft:true,
+ types:['Growth regulator','Wetting agent','Seed','Topdressing'],
+ units:[['floz/k','fl oz per 1,000 sq ft'],['oz/k','oz (dry) per 1,000 sq ft'],['lb/k','lb per 1,000 sq ft'],['lbN/k','lb N per 1,000 sq ft'],['floz/ac','fl oz per acre'],['oz/ac','oz (dry) per acre'],['pt/ac','pt per acre'],['qt/ac','qt per acre'],['gal/ac','gal per acre'],['lb/ac','lb per acre'],['lbN/ac','lb N per acre']],
+ prodEg:'Product name as printed on the label',targetEg:'e.g. dollar spot, crabgrass, spring feeding',notesEg:'e.g. carrier gal per 1,000 sq ft, nozzles, watered in 0.1 in'};
+/* ---------- application records: a second page (#records) with a form, a list, CSV export and print ---------- */
+const RT=['Herbicide','Insecticide','Fungicide','Fertilizer'].concat(AC.types,['Other']);
+const RU=AC.units; /* [value, label]: value is 'num/per', per = ac or k (1,000 sq ft) */
+const uNum=u=>String(u||'').split('/')[0],uPer=u=>String(u||'').split('/')[1]||'ac';
+const UW={floz:'fl oz',oz:'oz',pt:'pt',qt:'qt',gal:'gal',lb:'lb',ton:'ton',lbN:'lb N',unit:'units'};
+const fx=v=>{v=+v;return v>=100?Math.round(v).toLocaleString('en-US'):String(+v.toFixed(v>=10?1:2))};
+function recTotal(r){const rate=+r.rate,area=+r.area;if(!(rate>0)||!(area>0))return'';const ac=r.areaU==='sqft'?area/43560:area,k=r.areaU==='sqft'?area/1000:area*43.56;
+ const t=rate*(uPer(r.unit)==='k'?k:ac),n=uNum(r.unit);let s=fx(t)+' '+UW[n];
+ const gal={floz:128,pt:8,qt:4}[n];if(gal&&t>=gal)s+=' ('+fx(t/gal)+' gal)';if(n==='oz'&&t>=16)s+=' ('+fx(t/16)+' lb)';if(n==='lb'&&t>=2000)s+=' ('+fx(t/2000)+' ton)';return s}
+const rateTxt=r=>r.rate?fx(r.rate)+' '+(RU.find(u=>u[0]===r.unit)||[0,r.unit])[1]:'';
+const areaTxt=r=>r.area?fx(r.area)+(r.areaU==='sqft'?' sq ft':' acres'):'';
+/* REI ends: application time (end of day if no time given) plus REI hours. PHI: earliest harvest date */
+const reiEnd=r=>{if(!(+r.rei>0))return null;const t=r.time?r.time.split(':').map(Number):[23,59];const[y,m,d]=r.date.split('-').map(Number);return new Date(y,m-1,d,t[0],t[1]+(+r.rei)*60)};
+const phiEnd=r=>+r.phi>0?d2n(r.date)+(+r.phi):null;
+const fmtDT=d=>MON[d.getMonth()]+' '+d.getDate()+', '+d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
+const apps=()=>ST.apps||(ST.apps=[]);
+let recEdit=null,recDel=null;
+
+function recSkeleton(){const ue=AC.units.map(u=>`<option value="${u[0]}">${esc(u[1])}</option>`).join('');
+ $('#recs').innerHTML=`<div class="wrap">
+ <h2>Application records</h2>
+ <p class="sub">Log each spray, fertilizer or other product you put on a ${AC.word}. Records stay in this browser on this device, so download a CSV copy now and then for your files. The ${AC.word} page shows when people can go back in${AC.phi?' and the earliest harvest date':''}.</p>
+ <form id="af" class="form recform" novalidate>
+  <div><label for="aDate">Date</label><input id="aDate" type="date" required></div>
+  <div><label for="aTime">Time <span class="help">(optional)</span></label><input id="aTime" type="time"></div>
+  <div><label for="aFld">${AC.Word}</label><select id="aFld"></select></div>
+  <div><label for="aType">Type</label><select id="aType">${RT.map(t=>`<option>${t}</option>`).join('')}</select></div>
+  <div class="full"><label for="aProd">Product <span class="help">(brand name on the label)</span></label><input id="aProd" list="aProdL" autocomplete="off" placeholder="${esc(AC.prodEg)}"><datalist id="aProdL"></datalist></div>
+  <div><label for="aEpa">EPA Reg. No. <span class="help">(pesticides, on the label)</span></label><input id="aEpa" placeholder="e.g. 100-1234"></div>
+  <div><label for="aTarget">Target or reason</label><input id="aTarget" placeholder="${esc(AC.targetEg)}"></div>
+  <div><label for="aRate">Rate</label><div class="pair"><input id="aRate" type="number" min="0" step="any" inputmode="decimal" placeholder="0"><select id="aUnit" aria-label="Rate unit">${ue}</select></div></div>
+  <div><label for="aArea">Area treated</label><div class="pair"><input id="aArea" type="number" min="0" step="any" inputmode="decimal" placeholder="0">${AC.sqft?'<select id="aAreaU" aria-label="Area unit"><option value="sqft">sq ft</option><option value="ac">acres</option></select>':'<span class="unit">acres</span>'}</div></div>
+  <div class="full"><span class="help" id="aTot">Total product: fill in rate and area.</span></div>
+  <div><label for="aRei">Restricted-entry interval (REI), hours</label><input id="aRei" type="number" min="0" max="2000" step="1" placeholder="from the label"></div>
+  ${AC.phi?'<div><label for="aPhi">Pre-harvest interval (PHI), days</label><input id="aPhi" type="number" min="0" max="400" step="1" placeholder="from the label"></div>':'<div></div>'}
+  <div><label for="aWho">Applicator</label><input id="aWho" autocomplete="name"></div>
+  <div><label for="aCert">Certification no. <span class="help">(restricted-use products)</span></label><input id="aCert"></div>
+  <div class="full"><label for="aWx">Weather at application <span class="help">(wind, temperature)</span></label><input id="aWx" placeholder="e.g. SW 6 mph, 72 °F, no rain in forecast"></div>
+  <div class="full"><label for="aNotes">Notes</label><input id="aNotes" placeholder="${esc(AC.notesEg)}"></div>
+  <div class="full row"><button type="submit" id="aSave">Save record</button><button type="button" class="sec" id="aClear">Clear form</button><span id="aErr" class="warnline"></span></div>
+ </form>
+ <div class="recbar">
+  <div><label for="rfF">Show</label><select id="rfF"></select></div>
+  <div><label for="rfY">Year</label><select id="rfY"></select></div>
+  <div><label for="rfT">Type</label><select id="rfT"><option value="">All types</option>${RT.map(t=>`<option>${t}</option>`).join('')}</select></div>
+  <button type="button" class="sec" id="rCsv">Download CSV</button><button type="button" class="sec" id="rPrint">Print</button>
+ </div>
+ <p class="help" id="rCount"></p>
+ <div class="cards" id="rList"></div>
+ <div class="ponly" id="rTable"></div>
+ <details><summary>What to record</summary><ul class="refs">
+  <li>For restricted-use pesticides, federal rules ask private applicators to record the brand name, EPA registration number, total amount, location, crop or site, size of the area treated, date, and the applicator's name and certification number within 14 days, and to keep the record for 2 years (USDA AMS Pesticide Recordkeeping Program, 7 CFR Part 110). Many states ask for more, such as time and weather; check with your state department of agriculture.</li>
+  <li>The REI (restricted-entry interval) and PHI (pre-harvest interval) are on the product label. The label is the law; the dates here are only reminders.</li>
+  <li>Total product is rate times area. ${AC.sqft?'Rates per 1,000 sq ft use the area in square feet (1 acre is 43,560 sq ft).':'Liquid totals are also shown in gallons.'}</li>
+ </ul></details>
+ </div>`}
+
+function recFill(r,copy){const L=AC.list();$('#aFld').innerHTML=L.map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('');
+ const g=k=>r&&r[k]!=null?r[k]:'';$('#aDate').value=copy||!r?n2d(realToday()):r.date;$('#aTime').value=copy?'':g('time');
+ $('#aFld').value=r&&L.some(x=>x.id===r.fid)?r.fid:AC.cur().id;$('#aType').value=g('type')||'Herbicide';
+ ['Prod:product','Epa:epa','Target:target','Rate:rate','Area:area','Rei:rei','Phi:phi','Wx:wx','Notes:notes'].forEach(p=>{const[a,b]=p.split(':'),el=$('#a'+a);if(el)el.value=copy&&(b==='wx'||b==='notes')?'':g(b)});
+ $('#aUnit').value=g('unit')||AC.units[0][0];if($('#aAreaU'))$('#aAreaU').value=g('areaU')||'sqft';
+ const P=ST.appr||{};$('#aWho').value=r&&r.who||P.who||'';$('#aCert').value=r&&r.cert||P.cert||'';
+ if(!r||copy)recArea();recTot()}
+function recArea(){const id=$('#aFld').value,last=apps().filter(x=>x.fid===id&&+x.area>0).sort((a,b)=>a.date<b.date?1:-1)[0];if(last&&!$('#aArea').value){$('#aArea').value=last.area;if($('#aAreaU'))$('#aAreaU').value=last.areaU}}
+function recRead(){const v=k=>{const e=$('#a'+k);return e?e.value.trim():''};return{date:v('Date'),time:v('Time'),fid:v('Fld'),type:v('Type'),product:v('Prod'),epa:v('Epa'),target:v('Target'),rate:v('Rate'),unit:$('#aUnit').value,area:v('Area'),areaU:$('#aAreaU')?$('#aAreaU').value:'ac',rei:v('Rei'),phi:v('Phi'),who:v('Who'),cert:v('Cert'),wx:v('Wx'),notes:v('Notes')}}
+function recTot(){const t=recTotal(recRead());$('#aTot').textContent=t?'Total product: '+t+'.':'Total product: fill in rate and area.'}
+function recFilter(){const f=$('#rfF').value,y=$('#rfY').value,t=$('#rfT').value;return apps().filter(r=>(!f||r.fid===f)&&(!y||r.date.slice(0,4)===y)&&(!t||r.type===t)).sort((a,b)=>(b.date+(b.time||''))<(a.date+(a.time||''))?-1:1)}
+const recWho=r=>{const x=AC.list().find(x=>x.id===r.fid);return x?x.name:(r.fname||'Deleted '+AC.word)};
+function renderRecs(){const L=AC.list(),A=apps(),fv=$('#rfF').value,yv=$('#rfY').value;
+ $('#rfF').innerHTML=`<option value="">All ${AC.word}s</option>`+L.map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('')+[...new Set(A.filter(r=>!L.some(x=>x.id===r.fid)).map(r=>r.fid))].map(id=>`<option value="${esc(id)}">${esc(recWho(A.find(r=>r.fid===id)))}</option>`).join('');$('#rfF').value=fv;
+ const ys=[...new Set(A.map(r=>r.date.slice(0,4)))].sort().reverse();$('#rfY').innerHTML='<option value="">All years</option>'+ys.map(y=>`<option>${y}</option>`).join('');$('#rfY').value=ys.includes(yv)?yv:'';
+ const pr={};A.forEach(r=>{if(r.product)pr[r.product]=r});$('#aProdL').innerHTML=Object.keys(pr).sort().map(p=>`<option value="${esc(p)}"></option>`).join('');
+ const rs=recFilter(),now=new Date(),T=realToday();
+ $('#rCount').textContent=A.length?rs.length+' of '+A.length+' record'+(A.length===1?'':'s')+' shown, newest first.':'';
+ $('#rList').innerHTML=rs.length?rs.map(r=>{const re=reiEnd(r),ph=phiEnd(r),tot=recTotal(r);return`<div class="card${recEdit===r.id?' editing':''}"><div class="ch"><b>${esc(fmtY(d2n(r.date)))}${r.time?' '+esc(r.time):''}</b><span class="tag">${esc(r.type)}</span></div>
+  <div class="cp">${esc(r.product||'(no product name)')}${r.epa?' <span class="help">EPA '+esc(r.epa)+'</span>':''}</div>
+  <div class="help">${esc(recWho(r))}${r.target?' · '+esc(r.target):''}</div>
+  <dl class="dl">${r.rate?`<dt>Rate</dt><dd>${esc(rateTxt(r))}</dd>`:''}${r.area?`<dt>Area</dt><dd>${esc(areaTxt(r))}</dd>`:''}${tot?`<dt>Total</dt><dd>${esc(tot)}</dd>`:''}${re?`<dt>Re-entry after</dt><dd class="${re>now?'warnline':''}">${esc(fmtDT(re))}</dd>`:''}${ph!=null?`<dt>Harvest after</dt><dd class="${ph>T?'warnline':''}">${esc(fmtY(ph))}</dd>`:''}${r.who?`<dt>Applicator</dt><dd>${esc(r.who)}${r.cert?' #'+esc(r.cert):''}</dd>`:''}</dl>
+  ${r.wx?`<div class="help">Weather: ${esc(r.wx)}</div>`:''}${r.notes?`<div class="help">${esc(r.notes)}</div>`:''}
+  <div class="acts"><button type="button" class="lnk" data-ed="${esc(r.id)}">Edit</button><button type="button" class="lnk" data-cp="${esc(r.id)}">Copy to new</button><button type="button" class="lnk del" data-rm="${esc(r.id)}">${recDel===r.id?'Tap again to delete':'Delete'}</button></div></div>`}).join(''):`<p class="help">${A.length?'No records match these filters.':'No applications logged yet. Fill in the form above and tap Save record.'}</p>`;
+ const H=['Date','Time',AC.Word,'Type','Product','EPA Reg. No.','Target','Rate','Area','Total','REI h','PHI d','Applicator','Cert. no.','Weather','Notes'];
+ $('#rTable').innerHTML=`<h3>Application records${$('#rfF').value?': '+esc(recWho({fid:$('#rfF').value})):''}${$('#rfY').value?', '+esc($('#rfY').value):''}</h3><table><thead><tr>${H.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rs.map(r=>`<tr>${[fmtY(d2n(r.date)),r.time,recWho(r),r.type,r.product,r.epa,r.target,rateTxt(r),areaTxt(r),recTotal(r),r.rei,r.phi,r.who,r.cert,r.wx,r.notes].map(v=>`<td>${esc(v||'')}</td>`).join('')}</tr>`).join('')}</tbody></table>`}
+
+function recCSV(){const cell=v=>{v=v==null?'':String(v);if(/^[=+\-@\t\r]/.test(v))v="'"+v;return/[",\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+ const rows=[['Date','Time',AC.Word,'Location','State',AC.cropCol,'Type','Product','EPA Reg No','Target or reason','Rate','Rate unit','Area','Area unit','Total product','REI hours','Re-entry after','PHI days','Harvest after','Applicator','Certification no','Weather','Notes']];
+ recFilter().slice().reverse().forEach(r=>{const x=AC.list().find(x=>x.id===r.fid)||{},re=reiEnd(r),ph=phiEnd(r);
+  rows.push([r.date,r.time,recWho(r),x.place||x.loc||r.floc||'',x.id?stateOf(x)||'':r.fst||'',x.id?AC.crop(x):r.fcrop||'',r.type,r.product,r.epa,r.target,r.rate,(RU.find(u=>u[0]===r.unit)||[0,r.unit])[1],r.area,r.areaU==='sqft'?'sq ft':'acres',recTotal(r),r.rei,re?re.toLocaleString('en-US'):'',AC.phi?r.phi:'',ph!=null?n2d(ph):'',r.who,r.cert,r.wx,r.notes])});
+ const b=new Blob(['﻿'+rows.map(r=>r.map(cell).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}),a=document.createElement('a');
+ a.href=URL.createObjectURL(b);a.download=AC.file+'-applications-'+n2d(realToday())+'.csv';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}
+
+function recInit(){recSkeleton();recFill(null);
+ ['aRate','aArea','aUnit','aAreaU'].forEach(k=>{const e=$('#'+k);if(e){e.addEventListener('input',recTot);e.addEventListener('change',recTot)}});
+ $('#aFld').onchange=()=>{if(!recEdit){$('#aArea').value='';recArea();recTot()}};
+ $('#aProd').addEventListener('change',()=>{const p=$('#aProd').value.trim(),r=apps().filter(x=>x.product===p).sort((a,b)=>a.date<b.date?1:-1)[0];if(!r)return;
+  $('#aType').value=r.type;['Epa:epa','Rate:rate','Rei:rei','Phi:phi','Target:target'].forEach(q=>{const[a,b]=q.split(':'),e=$('#a'+a);if(e&&!e.value)e.value=r[b]||''});$('#aUnit').value=r.unit;recTot()});
+ $('#af').onsubmit=e=>{e.preventDefault();const v=recRead(),err=$('#aErr');
+  if(!v.date){err.textContent='Please enter the date.';return}if(!v.product){err.textContent='Please enter the product name.';$('#aProd').focus();return}
+  for(const[k,max]of[['rate',1e5],['area',AC.sqft?1e8:1e5],['rei',2000],['phi',400]])if(v[k]!==''&&!(+v[k]>=0&&+v[k]<=max)){err.textContent='Check the '+({rate:'rate',area:'area',rei:'REI',phi:'PHI'})[k]+': it should be a number from 0 to '+max.toLocaleString('en-US')+'.';return}
+  const x=AC.list().find(x=>x.id===v.fid)||{};Object.assign(v,{fname:x.name||'',floc:x.place||x.loc||'',fst:x.id?stateOf(x)||'':'',fcrop:x.id?AC.crop(x):''});
+  if(recEdit){const r=apps().find(r=>r.id===recEdit);if(r)Object.assign(r,v)}else apps().push(Object.assign({id:'a'+Date.now().toString(36)},v));
+  ST.appr={who:v.who,cert:v.cert};save();err.textContent='';const was=recEdit;recEdit=null;$('#aSave').textContent='Save record';
+  const keep={fid:v.fid,area:v.area,areaU:v.areaU};recFill(null);$('#aFld').value=keep.fid;$('#aArea').value=keep.area;if($('#aAreaU'))$('#aAreaU').value=keep.areaU;recTot();
+  renderRecs();msg((was?'Record updated: ':'Saved: ')+v.product+' on '+(x.name||'')+', '+fmtY(d2n(v.date))+'.');setTimeout(()=>{if($('#msg').textContent.startsWith(was?'Record updated':'Saved'))msg('')},4000)};
+ $('#aClear').onclick=()=>{recEdit=null;$('#aSave').textContent='Save record';$('#aErr').textContent='';recFill(null);renderRecs()};
+ $('#rList').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.ed){const r=apps().find(r=>r.id===b.dataset.ed);if(!r)return;recEdit=r.id;recDel=null;recFill(r);$('#aSave').textContent='Update record';renderRecs();$('#af').scrollIntoView({behavior:'smooth'})}
+  else if(b.dataset.cp){const r=apps().find(r=>r.id===b.dataset.cp);if(!r)return;recEdit=null;recDel=null;recFill(r,true);$('#aSave').textContent='Save record';renderRecs();$('#af').scrollIntoView({behavior:'smooth'});$('#aDate').focus({preventScroll:true})}
+  else if(b.dataset.rm){if(recDel!==b.dataset.rm){recDel=b.dataset.rm;renderRecs();return}ST.apps=apps().filter(r=>r.id!==recDel);if(recEdit===recDel){recEdit=null;recFill(null)}recDel=null;save();renderRecs()}};
+ ['rfF','rfY','rfT'].forEach(k=>$('#'+k).onchange=()=>{recDel=null;renderRecs()});
+ $('#rCsv').onclick=recCSV;$('#rPrint').onclick=()=>window.print();
+ window.addEventListener('hashchange',route);route()}
+/* two pages: the dashboard and #records */
+function route(){const rec=location.hash==='#records';document.body.classList.toggle('onrec',rec);$('#recs').hidden=!rec;$('main').hidden=rec;$('.asofbar').hidden=rec;if(rec)$('#setup').hidden=true;
+ $('#tDash').setAttribute('aria-current',rec?'false':'page');$('#tRec').setAttribute('aria-current',rec?'page':'false');
+ if(rec){if(!recEdit)recFill(null);renderRecs();window.scrollTo(0,0)}else if(R){render()}}
+/* notes for the dashboard: re-entry still closed, and (crops) the earliest harvest after a PHI */
+function recNotes(f,from){const now=new Date(),T=realToday(),out=[];
+ apps().filter(r=>r.fid===f.id).forEach(r=>{const re=reiEnd(r);if(re&&re>now&&d2n(r.date)<=T)out.push({k:0,t:`Keep people out until ${fmtDT(re)}: ${r.product} (REI ${r.rei} h).`});
+  const ph=phiEnd(r);if(AC.phi&&ph!=null&&ph>T&&d2n(r.date)>=from)out.push({k:1,n:ph,t:`Earliest harvest ${fmtY(ph)} after ${r.product} (PHI ${r.phi} days).`})});
+ const ph=out.filter(x=>x.k===1).sort((a,b)=>b.n-a.n);return out.filter(x=>x.k===0).concat(ph.slice(0,1))}
+
 /* ---------- loading ---------- */
 const NOFETCH='Could not reach the weather service, so this shows an estimate from typical weather. Check the internet connection and open the site again. (Inside the Claude preview, outside lookups are blocked; open the hosted app instead.)';
 function years(f){const y=f.demo?DY:yOf(realToday());$('#ysel').innerHTML=[y,y+1].map(v=>`<option value="${v}">${v}</option>`).join('');if(YR!==y&&YR!==y+1)YR=y;$('#ysel').value=YR}
@@ -637,16 +829,16 @@ $('#fGrass').onchange=e=>{useInput(e.target.value,$('#fUse').value);if($('#fUse'
 $('#fUse').onchange=e=>{if(e.target.value==='green')$('#fSoil').value='usga'};
 function openSetup(f){editing=f?f.id:null;$('#setup').hidden=false;$('#setupH').textContent=f?'Edit '+f.name:'New site';$('#fErr').textContent='';$('#bDel').hidden=!f;
  const v=f||{name:'',grass:'kbg',use:'lawn',loc:'',soil:'siloam',irrig:true,rate:''};
- $('#fName').value=f&&f.demo?f.name.replace(' (sample)',''):v.name;$('#fGrass').value=v.grass;useInput(v.grass,v.use);$('#fLoc').value=f&&f.demo?'':v.loc;$('#fSoil').value=v.soil;$('#fIrr').checked=!!v.irrig;$('#fRate').value=v.rate||'';
+ $('#fName').value=f&&f.demo?f.name.replace(' (sample)',''):v.name;$('#fGrass').value=v.grass;useInput(v.grass,v.use);$('#fSt').value=f&&!f.demo&&f.st||'';$('#fLoc').value=f&&f.demo?'':v.loc;$('#fSoil').value=v.soil;$('#fIrr').checked=!!v.irrig;$('#fRate').value=v.rate||'';
  $('#setup').scrollIntoView({behavior:'smooth'});$('#fName').focus({preventScroll:true})}
 $('#bNew').onclick=()=>openSetup(null);$('#bEdit').onclick=()=>openSetup(site());$('#bCancel').onclick=()=>{$('#setup').hidden=true};
 $('#bDel').onclick=()=>{const f=ST.sites.find(x=>x.id===editing);if(!f)return;if($('#bDel').textContent!=='Tap again to delete'){$('#bDel').textContent='Tap again to delete';return}
  ST.sites=ST.sites.filter(x=>x.id!==editing);LS.del('turf-wx-'+editing);if(!ST.sites.length)ST.sites=DEMO.slice();ST.active=ST.sites[0].id;save();$('#setup').hidden=true;asOfN=null;$('#iDate').value='';load()};
 $('#ff').onsubmit=async e=>{e.preventDefault();const name=$('#fName').value.trim(),loc=$('#fLoc').value.trim();
  if(!name||!loc){$('#fErr').textContent='Add a site name and a location.';return}
- const old=ST.sites.find(x=>x.id===editing&&!x.demo);let geo=old&&old.loc===loc?{lat:old.lat,lon:old.lon,place:old.place}:null;
+ const old=ST.sites.find(x=>x.id===editing&&!x.demo);let geo=old&&old.loc===loc?{lat:old.lat,lon:old.lon,place:old.place,ast:old.ast}:null;
  if(!geo){$('#fErr').textContent='Finding the location…';try{geo=await geocode(loc)}catch(err){$('#fErr').textContent='Could not find that place. Try a 5-digit ZIP code, or latitude, longitude like 40.82, -96.70.';return}}
- const f={id:old?old.id:'s'+Date.now().toString(36),name,grass:$('#fGrass').value,use:$('#fUse').value,loc,place:geo.place,lat:geo.lat,lon:geo.lon,soil:$('#fSoil').value,irrig:$('#fIrr').checked,rate:+$('#fRate').value>0?clamp(+$('#fRate').value,.05,4):null,irr:old?old.irr:[]};
+ const f={id:old?old.id:'s'+Date.now().toString(36),name,grass:$('#fGrass').value,use:$('#fUse').value,loc,place:geo.place,lat:geo.lat,lon:geo.lon,ast:geo.ast||'',st:$('#fSt').value,soil:$('#fSoil').value,irrig:$('#fIrr').checked,rate:+$('#fRate').value>0?clamp(+$('#fRate').value,.05,4):null,irr:old?old.irr:[]};
  if(old){ST.sites[ST.sites.indexOf(old)]=f;if(old.lat!==f.lat||old.lon!==f.lon)LS.del('turf-wx-'+f.id)}else ST.sites.push(f);
  ST.sites=ST.sites.filter(x=>!x.demo||ST.sites.every(y=>y.demo));ST.active=f.id;save();$('#setup').hidden=true;$('#fErr').textContent='';asOfN=null;$('#iDate').value='';load();scrollTo({top:0,behavior:'smooth'})};
 
@@ -659,8 +851,10 @@ $('#bPrev').onclick=()=>setAsOf(asOfN-7);$('#bNext').onclick=()=>setAsOf(asOfN+7
 $('#bToday').onclick=()=>{const f=site();const y=f.demo?DY:yOf(realToday());if(YR!==y){YR=y;asOfN=null;load();return}setAsOf(f.demo?d2n(DY+'-07-14'):realToday())};
 $('#bAddI').onclick=()=>{const f=site(),d=$('#iDate').value,a=+$('#iAmt').value;if(!d||!(a>0))return;if(a>4){const el=$('#iAmt');el.setCustomValidity('One entry can be up to 4 inches. Log bigger amounts as separate days.');el.reportValidity();el.oninput=()=>el.setCustomValidity('');return}f.irr=(f.irr||[]).concat({d,a});save();render()};
 $('#iList').onclick=e=>{const b=e.target.closest('[data-rm]');if(!b)return;const[d,a]=b.dataset.rm.split('|');const f=site();const i=f.irr.findIndex(x=>x.d===d&&String(x.a)===a);if(i>=0)f.irr.splice(i,1);save();render()};
+$('#fSt').innerHTML=stOptions();recInit();
 $('#refs').innerHTML=SK.map(k=>`<li>${esc(SRC[k])}</li>`).join('');
 $('#cGP').innerHTML=cite('gp,woods');
+$('#gantt').addEventListener('click',e=>{const b=e.target.closest('[data-allp]');if(!b)return;ST.allPests=b.dataset.allp==='1';save();render()});
 const ro=new ResizeObserver(()=>{if(R){renderGP();renderWater();renderGantt()}});ro.observe($('#gfig'));
 load();
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});

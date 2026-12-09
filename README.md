@@ -1,4 +1,4 @@
-# ⛳ Turf Dashboard v0.1.1
+# ⛳ Turf Dashboard v0.2.0
 
 Turf Dashboard is a web app for anyone who looks after grass: home lawns, sports fields, golf fairways and putting greens. For each site it shows how fast the grass can grow right now (growth potential), how much water is left in the root zone, when to water and how much, and dated windows for the jobs that matter: crabgrass preemergence, fertilizer, seeding, aeration, growth regulators, and pest and disease watch.
 
@@ -20,6 +20,11 @@ Your sites are stored only in the browser on that device. Nothing is sent to a s
 * **iPhone (Safari):** Share, then **Add to Home Screen**.
 * **Android (Chrome):** ⋮ menu, then **Add to Home screen** (or **Install app**).
 * **Windows taskbar (Edge):** … menu, then **Apps**, then **Install this site as an app**. Right-click the icon in the taskbar and choose **Pin to taskbar**. In Chrome: ⋮ menu, then **Cast, save, and share**, then **Install page as app**.
+
+### 🧾 Application records and regional pests
+
+* Tap **Records** at the top to log fungicide, herbicide, insecticide, growth regulator and fertilizer applications (date, site, product, EPA number, rate per 1,000 sq ft or per acre, area, REI, applicator, weather, notes). Totals are worked out for you, the site page shows when people can go back on the turf, and **Download CSV** or **Print** gives you a copy for your files.
+* The red pest row is picked for your state's extension region, so mole crickets show in the Southeast and annual bluegrass weevil on Northeast golf turf. A link under the row shows the rest.
 
 ## 🛠️ How it Works
 
