@@ -14,8 +14,30 @@ Every job window and calculation in the app cites one of these by number in brac
   * Gray leaf spot (simplified, estimate): daily mean ≥ 25 °C and ≥ 12 h at RH ≥ 90% [9, 10].
 * **Soil temperature:** not measured; where a guide gives a soil temperature the app uses the 7-day mean air temperature, held for 5 days in a row (estimate).
 
+## Regional pests (v0.3.0)
+
+The app finds the state from the location (the State menu in the field form wins, then the ZIP or address lookup, then the place name, then the nearest state center for a typed latitude, longitude) and groups states into extension regions whose land-grant guides share most of the same pests:
+
+| Region | States | Guides drawn on |
+|---|---|---|
+| Corn Belt | IA IL IN OH MO MN WI MI | Iowa State, Illinois, Purdue, Ohio State, Missouri, Minnesota, Wisconsin, Michigan State |
+| Northern Plains | ND SD MT WY | NDSU, South Dakota State, Montana State, Wyoming |
+| Central Plains | NE KS CO | Nebraska, K-State, Colorado State |
+| Southern Plains | OK TX NM | Oklahoma State, Texas A&M, New Mexico State |
+| Mid-South | AR LA MS TN KY | Arkansas, LSU, Mississippi State, Tennessee, Kentucky |
+| Southeast | AL GA FL SC NC VA | Auburn, Georgia, Florida, Clemson, NC State, Virginia Tech |
+| Northeast | PA NY NJ MD DE WV DC and New England | Penn State, Cornell, Rutgers, Maryland, UMass |
+| Pacific Northwest | WA OR ID | Washington State, Oregon State, Idaho |
+| Far West | CA NV UT AZ | UC IPM, Utah State, Nevada, Arizona |
+
+Alaska, Hawaii and places outside the US show every pest. Hidden pests are counted under the red row with a link to show them.
+
+Regional items: fall armyworm, Southern and Central Plains, Mid-South, Southeast [22]; annual bluegrass weevil (golf bentgrass and Poa annua), Northeast, Ohio, Virginia, North Carolina [30]; mole crickets (bermudagrass and zoysiagrass), Southeast, Louisiana, Mississippi, Texas [31]. The weather-driven disease models run everywhere.
+
 ## Estimates to check (Claude's reading of extension advice, not a published model)
 
+* Annual bluegrass weevil: adult spray window 50 to 150 GDD base 50 °F from January 1 and larval window 350 to 550 (stand-ins for the forsythia half gold, half green and larvae-entering-soil cues in [30]).
+* Mole crickets: June 1 to July 15 for young nymphs (from "June, early July" in [31]).
 * Season bars for the disease models (dollar spot 7-day mean 50–95 °F; brown patch 7-day mean low ≥ 61 °F; Pythium low ≥ 66 °F and high ≥ 84 °F; gray leaf spot 7-day mean ≥ 75 °F).
 * White grub curative window 2,000–2,600 GDD base 50 °F; preventive 400–1,000.
 * Chinch bug window (7-day mean ≥ 75 °F); fall armyworm from mid-July to first frost.
@@ -57,3 +79,6 @@ Every job window and calculation in the app cites one of these by number in brac
 27. Saxton, K.E., Rawls, W.J. (2006). Soil water characteristic estimates by texture and organic matter for hydrologic solutions. Soil Science Society of America Journal 70:1569-1578.
 28. USGA Green Section (2018). USGA Recommendations for a Method of Putting Green Construction (capillary porosity 15 to 25%).
 29. Open-Meteo: ERA5 reanalysis (Hersbach et al., 2020, Quarterly Journal of the Royal Meteorological Society 146:1999-2049) for past weather, weather-model forecasts for 16 days, hourly humidity, and FAO-56 Penman-Monteith reference evapotranspiration.
+30. McGraw, B. (2025). Annual Bluegrass Weevil. Penn State Extension (range from western North Carolina to Prince Edward Island and west to Ohio, with new finds farther west; adulticide when forsythia is half gold, half green; larvicide as larvae enter the soil).
+31. Brandenburg, R., Billeisen, T. (2022). Mole Crickets in Turf. NC State TurfFiles (tawny and southern mole crickets on the Coastal Plain; treat while crickets are under 1/2 inch, June to early July).
+32. USDA Agricultural Marketing Service. Pesticide Recordkeeping Program, 7 CFR Part 110 (restricted-use pesticide records for private applicators: within 14 days, kept 2 years). Used for the Records page checklist.
