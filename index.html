@@ -287,7 +287,7 @@ tr.today td{font-weight:700;background:color-mix(in oklab,var(--grn) 8%,var(--bg
   <div class="cols">
     <p><b>Growth potential.</b> Growth potential (GP) is a number from 0 to 100% that says how close the day's average temperature is to the best temperature for growth: 68 °F for cool-season grasses and 88 °F for warm-season grasses, on a bell curve (Gelernter and Stowell, 2005; Woods, 2013). Above 50% the grass grows well; under 10% it is close to dormant, from cold or, for cool-season grass, from summer heat. The app shows a 7-day average so one hot or cold day does not swing it. <span id="cGP"></span></p>
     <p><b>Growing degree days.</b> Weed and growth-regulator timing uses the same growing degree day (GDD) models as Michigan State's GDDTracker: the day's average temperature minus a base of 32 °F or 50 °F, added up from February 15. Insect timing adds up GDD base 50 °F from January 1.</p>
-    <p><b>Soil water.</b> The root zone is treated as a bucket (FAO-56; Kirkham, 2023, ch. 10). Bucket size is the water held between field capacity and wilting point for your soil times a typical rooting depth for the grass and how it is mown. Each day the grass uses reference evapotranspiration (ET) times a monthly turf coefficient (about 0.8 on average for cool-season grass and 0.6 for warm-season grass, Meyer et al., 1985). Rain counts after runoff; extra water drains away. Below the stress line (40% of the bucket used for cool-season grass, 50% for warm-season, FAO-56 Table 22) the grass starts to wilt and slow down.</p>
+    <p><b>Soil water.</b> The root zone is treated as a bucket (FAO-56; Kirkham, 2023, ch. 10). Bucket size is the water held between field capacity and wilting point for your soil texture (Saxton and Rawls, 2006, Table 3) times a typical rooting depth for the grass and how it is mown. Each day the grass uses reference evapotranspiration (ET) times a monthly turf coefficient (about 0.8 on average for cool-season grass and 0.6 for warm-season grass, Meyer et al., 1985). Rain counts after runoff; extra water drains away. Below the stress line (40% of the bucket used for cool-season grass, 50% for warm-season, FAO-56 Table 22) the grass starts to wilt and slow down.</p>
     <p><b>Disease risk.</b> Dollar spot uses the Smith-Kerns model (Smith et al., 2018) from the 5-day average temperature and humidity; brown patch uses the Fidanza et al. (1996) warning index from the night low and humidity; Pythium blight uses the Nutter et al. (1983) rule. Leaf wetness is estimated as hours with humidity at 90% or more (Sentelhas et al., 2008). These need hourly humidity, so they only run on recorded and forecast days. The red bars show the usual season at your site from normal temperatures.</p>
     <p><b>Regional pests.</b> Insects like annual bluegrass weevil, mole crickets and fall armyworm are only a problem in some parts of the country. The app finds your state from the location and shows the ones that the extension guides for your region (and its neighbors) call out; a link under the red row shows the rest.</p>
     <p><b>Dates.</b> Past days use recorded weather. The next 16 days use the forecast. After that, dates come from the 10-year average for your location, so treat them as a guide that firms up as the year goes. Freeze dates are the 10-year median.</p>
@@ -307,7 +307,7 @@ tr.today td{font-weight:700;background:color-mix(in oklab,var(--grn) 8%,var(--bg
     </ul>
   </details>
   <details open><summary>Sources</summary><ol class="refs" id="refs"></ol></details>
-  <p class="ft">Weather: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (CC BY 4.0). ZIP lookup: Zippopotam.us. Address lookup: OpenStreetMap Nominatim. Your sites are saved only in this browser. Turf Dashboard v0.2.1</p>
+  <p class="ft">Weather: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (CC BY 4.0). ZIP lookup: Zippopotam.us. Address lookup: OpenStreetMap Nominatim. Your sites are saved only in this browser. Turf Dashboard v0.2.2</p>
 </div></section>
 </main>
 <script>
@@ -370,8 +370,8 @@ amsrk:'USDA Agricultural Marketing Service. Pesticide Recordkeeping Program, 7 C
 const SK=Object.keys(SRC);
 const cite=k=>k.split(',').map(x=>'['+(SK.indexOf(x)+1)+']').join('');
 
-/* soils: name, field capacity, wilting point (m3/m3), hydrologic group. FAO-56 Table 19 midpoints; clay loam from Saxton and Rawls 2006; USGA root zone is an estimate */
-const SOILS={usga:['USGA sand root zone (putting green)',.18,.05,'A'],sand:['Sand',.12,.045,'A'],lsand:['Loamy sand',.15,.065,'A'],sloam:['Sandy loam',.23,.11,'A'],loam:['Loam',.25,.12,'B'],siloam:['Silt loam',.29,.15,'B'],silt:['Silt',.32,.17,'B'],cloam:['Clay loam',.36,.22,'D'],sicl:['Silty clay loam',.335,.205,'D'],sic:['Silty clay',.36,.23,'D'],clay:['Clay',.36,.22,'D']};
+/* soils: name, field capacity, wilting point (m3/m3), hydrologic group. Saxton and Rawls 2006 Table 3 (2.5% organic matter), the same table as Irrigation Dashboard (v0.2.1 and earlier used FAO-56 Table 19 midpoints); hydrologic group from TR-55 Appendix A; USGA root zone is an estimate */
+const SOILS={usga:['USGA sand root zone (putting green)',.18,.05,'A'],sand:['Sand',.10,.05,'A'],lsand:['Loamy sand',.12,.05,'A'],sloam:['Sandy loam',.18,.08,'A'],loam:['Loam',.28,.14,'B'],siloam:['Silt loam',.31,.11,'B'],silt:['Silt',.30,.06,'B'],scl:['Sandy clay loam',.27,.17,'C'],cloam:['Clay loam',.36,.22,'D'],sicl:['Silty clay loam',.38,.22,'D'],sc:['Sandy clay',.36,.25,'D'],sic:['Silty clay',.41,.27,'D'],clay:['Clay',.42,.30,'D']};
 const CNT={A:39,B:61,C:74,D:80}; /* TR-55 open space, good condition */
 const KC_COOL=[.61,.64,.75,1.04,.95,.88,.94,.86,.74,.75,.69,.60],KC_WARM=[.61,.54,.76,.72,.79,.68,.71,.71,.62,.54,.58,.55];
 
